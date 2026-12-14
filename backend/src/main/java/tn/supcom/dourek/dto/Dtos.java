@@ -115,7 +115,8 @@ public final class Dtos {
             @NotNull @Size(min = 1) List<@Valid PrestationDto> prestations,
             List<@Valid ChampFormulaire> champs) {}
 
-    public record AssistantRequest(@NotBlank @Size(max = 500) String message, Double lat, Double lng) {}
+    /** langue : « ar » pour une explication en arabe (site affiché en arabe), sinon français. */
+    public record AssistantRequest(@NotBlank @Size(max = 500) String message, Double lat, Double lng, String langue) {}
 
     /**
      * Ce que l'assistant a compris de la demande : le besoin en quelques mots, les contraintes chiffrées et
