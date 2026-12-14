@@ -12,16 +12,17 @@ import { Router, RouterLink } from '@angular/router';
 import { EMPTY, Observable, catchError, switchMap } from 'rxjs';
 import { ApiService, messageErreur } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { heure, minutesDepuis } from '../../core/format';
+import { heure, minutesDepuis, poste } from '../../core/format';
 import { EtatFile, TicketLigne } from '../../core/models';
 import { TempsReelService } from '../../core/temps-reel.service';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe, t } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-employe',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon],
+  imports: [FormsModule, RouterLink, Icon, TraductionPipe],
   templateUrl: './employe.html',
   styleUrl: './employe.css',
 })
@@ -42,6 +43,7 @@ export class Employe {
   protected readonly prioSurPlace = signal(false);
 
   protected readonly heure = heure;
+  protected readonly poste = poste;
   protected readonly monPoste = computed(() => {
     const s = this.auth.session();
     return s ? `${s.poste || 'Poste 1'} · ${s.nom}` : '';
@@ -50,21 +52,27 @@ export class Employe {
     () => this.etat()?.enCours.find((t) => t.poste === this.monPoste()) ?? null,
   );
   protected readonly chrono = computed(() => {
-    const t = this.courant();
-    if (!t?.appeleLe) return '00:00';
-    const s = Math.max(0, Math.floor((this.maintenant() - new Date(t.appeleLe).getTime()) / 1000));
+    const ticket = this.courant();
+    if (!ticket?.appeleLe) return '00:00';
+    const s = Math.max(
+      0,
+      Math.floor((this.maintenant() - new Date(ticket.appeleLe).getTime()) / 1000),
+    );
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   });
   protected readonly reponses = computed(() => {
-    const t = this.courant();
-    if (!t) return [];
-    const champs = t.champs.filter((c) => c.cle !== 'nom' && c.cle !== 'telephone');
-    const liste = champs.map((c) => ({ label: c.label, valeur: formater(t.reponses[c.cle]) }));
+    const ticket = this.courant();
+    if (!ticket) return [];
+    const champs = ticket.champs.filter((c) => c.cle !== 'nom' && c.cle !== 'telephone');
+    const liste = champs.map((c) => ({
+      label: c.label,
+      valeur: formater(ticket.reponses[c.cle]),
+    }));
     return [
       ...liste.slice(0, 2),
       {
         label: 'Ticket pris',
-        valeur: `${heure(t.creeLe)} · ${t.surPlace ? 'sur place' : 'en ligne'}`,
+        valeur: `${heure(ticket.creeLe)} · ${t(ticket.surPlace ? 'sur place' : 'en ligne')}`,
       },
     ];
   });
@@ -114,8 +122,10 @@ export class Employe {
 
   appelerSuivant() {
     this.action(this.api.appelerSuivant(), (e) => {
-      const t = e.enCours.find((x) => x.poste === this.monPoste());
-      return t ? `${t.numero} appelé : ${t.nomClient}` : 'Personne en attente.';
+      const ticket = e.enCours.find((x) => x.poste === this.monPoste());
+      return ticket
+        ? t('{numero} appelé : {nom}', { numero: ticket.numero, nom: ticket.nomClient })
+        : t('Personne en attente.');
     });
   }
   servi() {
@@ -140,10 +150,12 @@ export class Employe {
       return;
     }
     this.action(this.api.surPlace(nom, p, this.prioSurPlace()), (e) => {
-      const t = [...e.enAttente].reverse().find((x) => x.nomClient === nom);
+      const ticket = [...e.enAttente].reverse().find((x) => x.nomClient === nom);
       this.nomSurPlace.set('');
       this.prioSurPlace.set(false);
-      return t ? `${nom} ajouté : ticket ${t.numero}` : `${nom} ajouté.`;
+      return ticket
+        ? t('{nom} ajouté : ticket {numero}', { nom, numero: ticket.numero })
+        : t('{nom} ajouté.', { nom });
     });
   }
 

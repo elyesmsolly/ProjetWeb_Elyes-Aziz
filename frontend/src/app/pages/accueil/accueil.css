@@ -101,7 +101,7 @@
   flex-direction: column;
   gap: 8px;
   font-size: 13px;
-  text-align: left;
+  text-align: start;
 }
 .autres li {
   display: flex;

@@ -16,6 +16,7 @@ import {
   TicketVue,
 } from './models';
 import { PositionService } from './position.service';
+import { LANGUE, t } from './i18n/i18n';
 
 /** Accès à l'API REST (servie sous /api, proxy du serveur Angular vers Spring Boot). */
 @Injectable({ providedIn: 'root' })
@@ -83,6 +84,7 @@ export class ApiService {
       message,
       lat: p?.lat ?? null,
       lng: p?.lng ?? null,
+      langue: LANGUE,
     });
   }
 
@@ -141,6 +143,7 @@ export class ApiService {
 /** Message d'erreur lisible à partir d'une réponse HTTP de l'API. */
 export function messageErreur(e: unknown): string {
   const err = e as { status?: number; error?: { message?: string } };
-  if (err?.status === 0) return 'Le serveur Dourek ne répond pas. Vérifiez qu’il est lancé.';
-  return err?.error?.message || 'Une erreur est survenue. Réessayez.';
+  if (err?.status === 0) return t('Le serveur Dourek ne répond pas. Vérifiez qu’il est lancé.');
+  // Les messages de l'API sont en français : traduits s'ils sont connus du dictionnaire.
+  return t(err?.error?.message || 'Une erreur est survenue. Réessayez.');
 }

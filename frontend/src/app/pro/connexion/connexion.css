@@ -96,7 +96,7 @@
   border-radius: var(--radius);
   padding: 12px;
   font-size: 13px;
-  text-align: left;
+  text-align: start;
   background: var(--surface);
   transition:
     border-color var(--t-fast) ease,
@@ -118,11 +118,11 @@
   position: relative;
 }
 .mdp .input {
-  padding-right: 48px;
+  padding-inline-end: 48px;
 }
 .oeil {
   position: absolute;
-  right: 4px;
+  inset-inline-end: 4px;
   top: 4px;
   width: 36px;
   height: 36px;

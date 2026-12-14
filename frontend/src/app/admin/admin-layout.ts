@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Icon } from '../shared/icon';
+import { TraductionPipe } from '../core/i18n/i18n';
 
 const ONGLETS = [
   { lien: 'etablissements', icone: 'store', texte: 'Établissements' },
@@ -15,20 +16,20 @@ const ONGLETS = [
 @Component({
   selector: 'app-admin-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, TraductionPipe],
   template: `
     <header>
       <div class="haut">
         <a class="logo" routerLink="/"><span class="logo-mark" aria-hidden="true">D</span>Dourek</a>
-        <span class="badge primary">Administration</span>
+        <span class="badge primary">{{ 'Administration' | t }}</span>
         <button type="button" class="btn ghost sm sortir" (click)="sortir()">
-          <app-icon name="logout" [size]="14" />Déconnexion
+          <app-icon name="logout" [size]="14" />{{ 'Déconnexion' | t }}
         </button>
       </div>
-      <nav aria-label="Administration">
+      <nav [attr.aria-label]="'Administration' | t">
         @for (o of onglets; track o.lien) {
           <a [routerLink]="o.lien" routerLinkActive="on" ariaCurrentWhenActive="page"
-            ><app-icon [name]="o.icone" [size]="16" />{{ o.texte }}</a
+            ><app-icon [name]="o.icone" [size]="16" />{{ o.texte | t }}</a
           >
         }
       </nav>
@@ -48,7 +49,7 @@ const ONGLETS = [
       padding: 14px 32px;
     }
     .sortir {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
     nav {
       display: flex;

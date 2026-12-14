@@ -1,35 +1,36 @@
 <header class="topbar">
-  <h1 class="sr-only">Écran employé</h1>
+  <h1 class="sr-only">{{ 'Écran employé' | t }}</h1>
   <a class="logo" routerLink="/"><span class="logo-mark">D</span>Dourek</a>
-  <span class="badge primary">{{ monPoste() }}</span>
+  <span class="badge primary">{{ poste(monPoste()) }}</span>
   <span class="badge" [class.ok]="enDirect()" [class.warn]="!enDirect()"
     ><span class="dot" [class.live]="enDirect()"></span
-    >{{ enDirect() ? 'Connecté en temps réel' : 'Reconnexion…' }}</span
+    >{{ (enDirect() ? 'Connecté en temps réel' : 'Reconnexion…') | t }}</span
   >
   @if (etat()?.fileOuverte === false) {
-    <span class="badge danger">File en pause</span>
+    <span class="badge danger">{{ 'File en pause' | t }}</span>
   }
   <div class="row droite">
     @if (etat(); as e) {
-      <span class="small muted resume"
-        >{{ e.enAttente.length }} en attente · ~{{ e.dureeMoyenneMinutes }} min par client</span
-      >
+      <span class="small muted resume">{{
+        '{n} en attente · ~{m} min par client'
+          | t: { n: e.enAttente.length, m: e.dureeMoyenneMinutes }
+      }}</span>
     }
     @if (auth.gerant()) {
       <button class="btn ghost sm" (click)="pause()" [disabled]="occupe()">
         <app-icon [name]="etat()?.fileOuverte === false ? 'play' : 'pause'" [size]="14" />{{
-          etat()?.fileOuverte === false ? 'Rouvrir' : 'Pause'
+          (etat()?.fileOuverte === false ? 'Rouvrir' : 'Pause') | t
         }}
       </button>
       <a class="btn ghost sm" routerLink="/pro/tableau-de-bord"
-        ><app-icon name="chart" [size]="14" />Tableau de bord</a
+        ><app-icon name="chart" [size]="14" />{{ 'Tableau de bord' | t }}</a
       >
     }
     <button
       class="avatar"
       (click)="sortir()"
-      [attr.aria-label]="'Se déconnecter (' + auth.session()?.nom + ')'"
-      title="Se déconnecter"
+      [attr.aria-label]="'Se déconnecter ({nom})' | t: { nom: auth.session()?.nom ?? '' }"
+      [title]="'Se déconnecter' | t"
     >
       {{ auth.session()?.nom?.[0] }}
     </button>
@@ -38,15 +39,16 @@
 
 <main id="contenu" tabindex="-1" class="ecran">
   @if (erreur(); as err) {
-    <p class="card error pleine" role="alert">{{ err }}</p>
+    <p class="card error pleine" role="alert">{{ err | t }}</p>
   }
   <div class="col" style="gap: 20px">
     <div class="card current led">
       @if (!etat()) {
-        <div class="muted" role="status">Chargement de la file…</div>
+        <div class="muted" role="status">{{ 'Chargement de la file…' | t }}</div>
       } @else if (courant(); as c) {
         <div class="muted">
-          Client en cours · {{ c.prestation }} · depuis <b class="timer">{{ chrono() }}</b>
+          {{ 'Client en cours · {prestation} · depuis' | t: { prestation: c.prestation | t } }}
+          <b class="timer">{{ chrono() }}</b>
         </div>
         @for (k of [c.code]; track k) {
           <div class="led-num num">{{ c.numero.replace('-', '‑') }}</div>
@@ -54,22 +56,22 @@
         <div class="nom">
           {{ c.nomClient }}
           @if (c.prioritaire) {
-            <span class="badge warn">Prioritaire</span>
+            <span class="badge warn">{{ 'Prioritaire' | t }}</span>
           }
         </div>
         <div class="answers">
           @for (r of reponses(); track r.label) {
             <div>
-              <div class="muted small">{{ r.label }}</div>
-              <b>{{ r.valeur }}</b>
+              <div class="muted small">{{ r.label | t }}</div>
+              <b>{{ r.valeur | t }}</b>
             </div>
           }
         </div>
       } @else {
-        <div class="muted">Aucun client à votre poste</div>
+        <div class="muted">{{ 'Aucun client à votre poste' | t }}</div>
         <div class="led-num num vide">—</div>
         <div class="muted">
-          Appuyez sur « Appeler le suivant » pour faire venir le prochain client.
+          {{ 'Appuyez sur « Appeler le suivant » pour faire venir le prochain client.' | t }}
         </div>
       }
     </div>
@@ -79,13 +81,13 @@
         (click)="appelerSuivant()"
         [disabled]="occupe() || (!etat()?.enAttente?.length && !courant())"
       >
-        Appeler le suivant <app-icon name="arrow" [size]="30" />
+        {{ 'Appeler le suivant' | t }} <app-icon name="arrow" [size]="30" />
       </button>
       <button class="btn xl ok" (click)="servi()" [disabled]="occupe() || !courant()">
-        <app-icon name="check" [size]="26" />Servi
+        <app-icon name="check" [size]="26" />{{ 'Servi' | t }}
       </button>
       <button class="btn xl danger" (click)="absent()" [disabled]="occupe() || !courant()">
-        <app-icon name="x" [size]="26" />Absent
+        <app-icon name="x" [size]="26" />{{ 'Absent' | t }}
       </button>
     </div>
   </div>
@@ -93,8 +95,8 @@
   <div class="col" style="gap: 20px">
     <div class="card">
       <div class="row between" style="margin-bottom: 4px">
-        <h2 class="titre-carte">Prochains clients</h2>
-        <span class="small muted">Règle : 1 prioritaire / 2</span>
+        <h2 class="titre-carte">{{ 'Prochains clients' | t }}</h2>
+        <span class="small muted">{{ 'Règle : 1 prioritaire / 2' | t }}</span>
       </div>
       @for (t of (etat()?.enAttente ?? []).slice(0, 6); track t.code; let i = $index) {
         <div class="qi">
@@ -102,35 +104,38 @@
           <div class="grow">
             <b>{{ t.nomClient }}</b>
             <div class="small muted">
-              {{ t.prestation }} · attend depuis {{ attendDepuis(t) }} min
+              {{ t.prestation | t }} ·
+              {{ 'attend depuis {n} min' | t: { n: attendDepuis(t) } }}
             </div>
           </div>
-          <span class="badge" [class]="badge(t, i).cls">{{ badge(t, i).texte }}</span>
+          <span class="badge" [class]="badge(t, i).cls">{{ badge(t, i).texte | t }}</span>
         </div>
       } @empty {
         <p class="small muted vide-liste">
-          {{ etat() ? 'Personne en attente pour le moment.' : 'Chargement…' }}
+          {{ (etat() ? 'Personne en attente pour le moment.' : 'Chargement…') | t }}
         </p>
       }
       @if ((etat()?.enAttente?.length ?? 0) > 6) {
-        <div class="small muted plus">+ {{ etat()!.enAttente.length - 6 }} autres</div>
+        <div class="small muted plus">
+          {{ '+ {n} autres' | t: { n: etat()!.enAttente.length - 6 } }}
+        </div>
       }
     </div>
 
     <form class="card" (ngSubmit)="ajouterSurPlace()">
-      <h2 class="titre-carte" style="margin-bottom: 12px">Client sans smartphone</h2>
-      <label class="sr-only" for="prenom">Prénom</label>
+      <h2 class="titre-carte" style="margin-bottom: 12px">{{ 'Client sans smartphone' | t }}</h2>
+      <label class="sr-only" for="prenom">{{ 'Prénom' | t }}</label>
       <input
         id="prenom"
         class="input"
         name="prenom"
-        placeholder="Prénom"
+        [placeholder]="'Prénom' | t"
         [ngModel]="nomSurPlace()"
         (ngModelChange)="nomSurPlace.set($event)"
         maxlength="60"
         autocomplete="off"
       />
-      <div class="row wrap chips" role="radiogroup" aria-label="Prestation">
+      <div class="row wrap chips" role="radiogroup" [attr.aria-label]="'Prestation' | t">
         @for (p of etat()?.prestations ?? []; track p.id) {
           <button
             type="button"
@@ -140,7 +145,7 @@
             [class.on]="prestationSurPlace() === p.id"
             (click)="prestationSurPlace.set(p.id)"
           >
-            {{ p.nom }}
+            {{ p.nom | t }}
           </button>
         }
       </div>
@@ -150,10 +155,10 @@
           name="prio"
           [ngModel]="prioSurPlace()"
           (ngModelChange)="prioSurPlace.set($event)"
-        />Prioritaire</label
+        />{{ 'Prioritaire' | t }}</label
       >
       <button class="btn ghost block" type="submit" [disabled]="occupe()">
-        <app-icon name="plus" />Ajouter sur place et donner le n°
+        <app-icon name="plus" />{{ 'Ajouter sur place et donner le n°' | t }}
       </button>
     </form>
   </div>

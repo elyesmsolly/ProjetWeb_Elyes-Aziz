@@ -2,8 +2,8 @@
    Tokens issus de la charte graphique (direction « Ton tour », Objectif 2). */
 
 :root {
-  --font: 'Figtree', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Figtree', sans-serif;
+  --font: 'Figtree', 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Noto Kufi Arabic', 'Figtree', sans-serif;
   --radius: 10px;
   --radius-lg: 16px;
 
@@ -41,6 +41,24 @@
   --t-ui: 240ms;
 
   color-scheme: light;
+}
+
+/* Version arabe : texte de droite à gauche (dir="rtl" posé sur <html> par core/i18n.ts). */
+html[dir='rtl'] body {
+  line-height: 1.7;
+}
+/* L'arabe ne s'espace pas lettre par lettre : l'interlettrage des titres casserait les liaisons. */
+html[dir='rtl'] * {
+  letter-spacing: 0 !important;
+}
+/* Adresses, téléphones et mots de passe s'écrivent de gauche à droite, même en arabe. */
+html[dir='rtl'] input:is([type='email'], [type='tel'], [type='password'], [type='url']) {
+  direction: ltr;
+  text-align: right;
+}
+/* Les flèches (app-icon) suivent le sens de lecture, sauf celles tournées vers le haut ou le bas. */
+html[dir='rtl'] app-icon.sens:not(.fixe) svg {
+  transform: scaleX(-1);
 }
 
 * {
@@ -304,21 +322,21 @@ select.input {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234d6151' stroke-width='2' fill='none'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
-  padding-right: 36px;
+  padding-inline-end: 36px;
 }
 .input-icon {
   position: relative;
 }
 .input-icon > app-icon {
   position: absolute;
-  left: 14px;
+  inset-inline-start: 14px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
 }
 .input-icon > .input {
-  padding-left: 42px;
+  padding-inline-start: 42px;
 }
 .label {
   font-size: 13px;
@@ -463,7 +481,7 @@ select.input {
 .switch::after {
   content: '';
   position: absolute;
-  left: 3px;
+  inset-inline-start: 3px;
   top: 3px;
   width: 20px;
   height: 20px;
@@ -488,6 +506,12 @@ select.input {
 }
 .switch.sm.on::after {
   transform: translateX(14px);
+}
+html[dir='rtl'] .switch.on::after {
+  transform: translateX(-18px);
+}
+html[dir='rtl'] .switch.sm.on::after {
+  transform: translateX(-14px);
 }
 
 /* Signature : l'afficheur LED */
@@ -532,7 +556,7 @@ select.input {
 .logo-mark::after {
   content: '';
   position: absolute;
-  right: -3px;
+  inset-inline-end: -3px;
   top: -3px;
   width: 11px;
   height: 11px;
@@ -561,7 +585,7 @@ table {
   font-size: 14px;
 }
 th {
-  text-align: left;
+  text-align: start;
   font-size: 12px;
   color: var(--muted);
   font-weight: 600;
@@ -619,7 +643,7 @@ main:focus {
 }
 .evitement {
   position: fixed;
-  left: 12px;
+  inset-inline-start: 12px;
   top: 8px;
   z-index: 3000;
   padding: 10px 16px;
@@ -634,7 +658,7 @@ main:focus {
 }
 .chargement-page {
   position: fixed;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   z-index: 2500;
   height: 3px;

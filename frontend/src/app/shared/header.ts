@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { DernierTicket } from '../core/dernier-ticket';
+import { LANGUE, TraductionPipe, changerLangue } from '../core/i18n/i18n';
 import { Icon } from './icon';
 
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'menu.set(false)' },
-  imports: [RouterLink, RouterLinkActive, Icon],
+  imports: [RouterLink, RouterLinkActive, Icon, TraductionPipe],
   template: ` <header class="header">
     <div class="container bar">
       <a class="logo" [routerLink]="auth.connecte() ? '/' : '/connexion'" title="Dourek"
@@ -18,35 +19,59 @@ import { Icon } from './icon';
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
       <nav
         class="nav"
-        aria-label="Navigation principale"
+        [attr.aria-label]="'Navigation principale' | t"
         [class.open]="menu()"
         (click)="menu.set(false)"
       >
         <!-- Sans compte, pas d'onglet vers le site : on se connecte d'abord. -->
         @if (auth.connecte()) {
-          <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"
-            >Accueil</a
-          >
-          <a routerLink="/etablissements" routerLinkActive="on">Établissements</a>
+          <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">{{
+            'Accueil' | t
+          }}</a>
+          <a routerLink="/etablissements" routerLinkActive="on">{{ 'Établissements' | t }}</a>
         }
         @if (auth.client()) {
-          <a routerLink="/ticket" routerLinkActive="on">Mes tickets</a>
+          <a routerLink="/ticket" routerLinkActive="on">{{ 'Mes tickets' | t }}</a>
         }
         @if (auth.admin()) {
-          <a routerLink="/admin" routerLinkActive="on">Administration</a>
+          <a routerLink="/admin" routerLinkActive="on">{{ 'Administration' | t }}</a>
         } @else {
-          <a routerLink="/pro" routerLinkActive="on">Espace pro</a>
+          <a routerLink="/pro" routerLinkActive="on">{{ 'Espace pro' | t }}</a>
         }
-        <a routerLink="/aide" routerLinkActive="on">Aide</a>
+        <a routerLink="/aide" routerLinkActive="on">{{ 'Aide' | t }}</a>
         <div class="nav-actions">
-          <span class="lang" title="La version arabe arrive bientôt">FR | ع</span>
+          <div class="lang" role="group" [attr.aria-label]="'Langue du site' | t">
+            <button
+              type="button"
+              lang="fr"
+              [class.on]="langue === 'fr'"
+              [attr.aria-pressed]="langue === 'fr'"
+              (click)="changerLangue('fr')"
+            >
+              FR
+            </button>
+            <button
+              type="button"
+              lang="ar"
+              title="العربية"
+              [class.on]="langue === 'ar'"
+              [attr.aria-pressed]="langue === 'ar'"
+              (click)="changerLangue('ar')"
+            >
+              ع
+            </button>
+          </div>
           @if (auth.client()) {
-            <a class="moi" routerLink="/profil" title="Mon profil"
+            <a class="moi" routerLink="/profil" [title]="'Mon profil' | t"
               ><app-icon name="user" [size]="16" />{{ auth.session()?.nom }}</a
             >
-            <button class="btn ghost sm" type="button" (click)="sortir()">Déconnexion</button>
+            <button class="btn ghost sm" type="button" (click)="sortir()">
+              {{ 'Déconnexion' | t }}
+            </button>
           } @else if (auth.admin()) {
-            <button class="btn ghost sm" type="button" (click)="sortir()">Déconnexion</button>
+            <button class="btn ghost sm" type="button" (click)="sortir()">
+              {{ 'Déconnexion' | t }}
+            </button>
           } @else if (auth.pro()) {
             <a
               class="btn sm"
@@ -54,8 +79,8 @@ import { Icon } from './icon';
               >{{ auth.session()?.etablissementNom }}</a
             >
           } @else {
-            <a class="btn ghost sm" routerLink="/connexion">Se connecter</a>
-            <a class="btn sm" routerLink="/inscription">Créer un compte</a>
+            <a class="btn ghost sm" routerLink="/connexion">{{ 'Se connecter' | t }}</a>
+            <a class="btn sm" routerLink="/inscription">{{ 'Créer un compte' | t }}</a>
           }
         </div>
       </nav>
@@ -63,7 +88,7 @@ import { Icon } from './icon';
         class="burger"
         (click)="menu.set(!menu())"
         [attr.aria-expanded]="menu()"
-        aria-label="Menu"
+        [attr.aria-label]="'Menu' | t"
       >
         <app-icon [name]="menu() ? 'x' : 'menu'" [size]="22" />
       </button>
@@ -119,22 +144,41 @@ import { Icon } from './icon';
       background: var(--accent);
     }
     .nav-actions {
-      margin-left: auto;
+      margin-inline-start: auto;
       display: flex;
       align-items: center;
       gap: 12px;
     }
     .lang {
-      font-size: 13px;
-      font-weight: 600;
+      display: inline-flex;
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 6px 10px;
-      cursor: default;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang button {
+      min-width: 34px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition:
+        background var(--t-fast) ease,
+        color var(--t-fast) ease;
+    }
+    .lang button[lang='ar'] {
+      font-family: 'Noto Kufi Arabic', var(--font);
+      font-size: 15px;
+    }
+    .lang button.on {
+      background: var(--primary);
+      color: #fff;
     }
     .burger {
       display: none;
-      margin-left: auto;
+      margin-inline-start: auto;
       width: 44px;
       height: 44px;
       place-items: center;
@@ -195,6 +239,8 @@ export class Header {
   private readonly dernier = inject(DernierTicket);
   private readonly router = inject(Router);
   protected readonly menu = signal(false);
+  protected readonly langue = LANGUE;
+  protected readonly changerLangue = changerLangue;
 
   sortir() {
     this.auth.fermer();

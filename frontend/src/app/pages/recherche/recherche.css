@@ -38,14 +38,14 @@
   margin: 0 4px;
 }
 .tri {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .tri .input {
   height: 34px;
   border-radius: 99px;
   font-size: 13px;
   font-weight: 500;
-  padding-left: 14px;
+  padding-inline-start: 14px;
 }
 
 .layout {
@@ -88,7 +88,7 @@
   border: 1px solid #d7e2cc;
 }
 .res .badge.primary app-icon {
-  margin-right: -1px;
+  margin-inline-end: -1px;
 }
 .reponse {
   font-size: 14px;
@@ -156,7 +156,7 @@
   margin-top: 10px;
 }
 .wait {
-  text-align: right;
+  text-align: end;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -229,7 +229,7 @@
     display: none;
   }
   .tri {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 @media (max-width: 640px) {
@@ -257,6 +257,6 @@
     min-height: 34px;
     padding-block: 6px;
     white-space: normal;
-    text-align: left;
+    text-align: start;
   }
 }

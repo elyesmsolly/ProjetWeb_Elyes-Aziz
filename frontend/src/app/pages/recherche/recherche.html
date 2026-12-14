@@ -3,20 +3,24 @@
     <div>
       <h1 class="titre-page">{{ titre() }}</h1>
       <div class="muted small">
-        {{ ouverts() }} établissement{{ ouverts() > 1 ? 's' : '' }} ouvert{{
-          ouverts() > 1 ? 's' : ''
+        {{
+          (ouverts() > 1 ? '{n} établissements ouverts' : '{n} établissement ouvert')
+            | t: { n: ouverts() }
         }}
-        · {{ reponse() ? 'attente au moment de la recherche' : 'attente mise à jour en direct' }}
+        ·
+        {{
+          (reponse() ? 'attente au moment de la recherche' : 'attente mise à jour en direct') | t
+        }}
       </div>
     </div>
-    <div class="toggle" role="tablist" aria-label="Affichage">
+    <div class="toggle" role="tablist" [attr.aria-label]="'Affichage' | t">
       <button
         role="tab"
         [class.on]="vue() === 'liste'"
         [attr.aria-selected]="vue() === 'liste'"
         (click)="vue.set('liste')"
       >
-        <app-icon name="list" [size]="14" />Liste
+        <app-icon name="list" [size]="14" />{{ 'Liste' | t }}
       </button>
       <button
         role="tab"
@@ -24,7 +28,7 @@
         [attr.aria-selected]="vue() === 'carte'"
         (click)="vue.set('carte')"
       >
-        <app-icon name="map" [size]="14" />Carte
+        <app-icon name="map" [size]="14" />{{ 'Carte' | t }}
       </button>
     </div>
   </div>
@@ -32,25 +36,27 @@
   <div class="row wrap filtres">
     @for (c of categories(); track c.code) {
       <button class="chip" [class.on]="categorie() === c.code" (click)="choisirCategorie(c.code)">
-        {{ c.libelle }}
+        {{ c.libelle | t }}
       </button>
     }
     <span class="sep"></span>
     <button class="chip" [class.on]="filtres().ouvert" (click)="basculer('ouvert')">
-      Ouvert maintenant
+      {{ 'Ouvert maintenant' | t }}
     </button>
     <button class="chip" [class.on]="filtres().attente20" (click)="basculer('attente20')">
-      Attente &lt; 20 min
+      {{ 'Attente < 20 min' | t }}
     </button>
-    <button class="chip" [class.on]="filtres().km1" (click)="basculer('km1')">&lt; 1 km</button>
+    <button class="chip" [class.on]="filtres().km1" (click)="basculer('km1')">
+      {{ '< 1 km' | t }}
+    </button>
     <button class="chip" [class.on]="filtres().note4" (click)="basculer('note4')">★ 4+</button>
     <label class="tri">
-      <span class="sr-only">Trier</span>
+      <span class="sr-only">{{ 'Trier' | t }}</span>
       <select class="input" [ngModel]="tri()" (ngModelChange)="tri.set($event)">
-        <option value="score">Trier : meilleur choix</option>
-        <option value="attente">Trier : attente</option>
-        <option value="distance">Trier : distance</option>
-        <option value="note">Trier : avis</option>
+        <option value="score">{{ 'Trier : meilleur choix' | t }}</option>
+        <option value="attente">{{ 'Trier : attente' | t }}</option>
+        <option value="distance">{{ 'Trier : distance' | t }}</option>
+        <option value="note">{{ 'Trier : avis' | t }}</option>
       </select>
     </label>
   </div>
@@ -60,7 +66,7 @@
       <div class="card ai" id="assistant">
         <form class="ask" (ngSubmit)="valider()">
           <label class="input-icon champ">
-            <span class="sr-only">Votre recherche</span>
+            <span class="sr-only">{{ 'Votre recherche' | t }}</span>
             <app-icon name="search" />
             <input
               id="q"
@@ -69,11 +75,13 @@
               [ngModel]="saisie()"
               (ngModelChange)="saisie.set($event)"
               maxlength="500"
-              placeholder="Un nom, un service ou une phrase…"
+              [placeholder]="'Un nom, un service ou une phrase…' | t"
               autocomplete="off"
             />
           </label>
-          <button class="btn ghost" type="button" (click)="rechercherNormal()">Rechercher</button>
+          <button class="btn ghost" type="button" (click)="rechercherNormal()">
+            {{ 'Rechercher' | t }}
+          </button>
           <button
             class="btn"
             type="button"
@@ -85,48 +93,55 @@
             } @else {
               <app-icon name="spark" [size]="16" />
             }
-            Rechercher avec l’IA
+            {{ 'Rechercher avec l’IA' | t }}
           </button>
         </form>
         @if (reflechit()) {
           <p class="reponse muted" role="status">
-            L’assistant lit votre demande et cherche parmi les établissements…
+            {{ 'L’assistant lit votre demande et cherche parmi les établissements…' | t }}
           </p>
         } @else if (reponse(); as r) {
-          <p class="reponse" role="status"><b>Assistant Dourek :</b> {{ r.reponse }}</p>
+          <p class="reponse" role="status">
+            <b>{{ 'Assistant Dourek :' | t }}</b> {{ r.reponse }}
+          </p>
           @if (compris().length) {
             <div class="row wrap compris">
-              <span class="small muted">Compris :</span>
+              <span class="small muted">{{ 'Compris :' | t }}</span>
               @for (c of compris(); track c) {
                 <span class="badge">{{ c }}</span>
               }
             </div>
           }
           <div class="row wrap propositions">
-            <span class="small muted"
-              >{{ pluriel(r.resultats.length, 'établissement') }}
-              {{ r.resultats.length > 1 ? 'répondent' : 'répond' }} à votre demande.</span
-            >
+            <span class="small muted">{{
+              (r.resultats.length > 1
+                ? '{n} établissements répondent à votre demande.'
+                : '{n} établissement répond à votre demande.'
+              ) | t: { n: r.resultats.length }
+            }}</span>
             <button type="button" class="chip" (click)="toutVoir()">
-              Voir tous les établissements
+              {{ 'Voir tous les établissements' | t }}
             </button>
           </div>
           <div class="small muted note">
-            L’IA comprend votre phrase et choisit les établissements qui y répondent. Les distances,
-            les attentes et le classement sont calculés par Dourek.
+            {{
+              'L’IA comprend votre phrase et choisit les établissements qui y répondent. Les distances, les attentes et le classement sont calculés par Dourek.'
+                | t
+            }}
             @if (r.source === 'local') {
-              <span
-                >(analyse locale par mots-clés : aucune IA n’est configurée sur ce serveur)</span
-              >
+              <span>{{
+                '(analyse locale par mots-clés : aucune IA n’est configurée sur ce serveur)' | t
+              }}</span>
             }
           </div>
         } @else {
           <p class="reponse muted">
-            <b>Rechercher</b> trouve par mots : nom, type, prestation, quartier.
-            <b>Rechercher avec l’IA</b> comprend une phrase entière.
+            <b>{{ 'Rechercher' | t }}</b>
+            {{ 'trouve par mots : nom, type, prestation, quartier.' | t }}
+            <b>{{ 'Rechercher avec l’IA' | t }}</b> {{ 'comprend une phrase entière.' | t }}
           </p>
           <div class="row wrap propositions">
-            <span class="small muted">Essayez avec l’IA :</span>
+            <span class="small muted">{{ 'Essayez avec l’IA :' | t }}</span>
             @for (ex of exemplesIa; track ex) {
               <button type="button" class="chip" (click)="demander(ex)">
                 <app-icon name="spark" [size]="14" />{{ ex }}
@@ -138,9 +153,9 @@
 
       @if (erreur()) {
         <div class="card">
-          <p class="error">{{ erreur() }}</p>
+          <p class="error">{{ erreur() | t }}</p>
           <button class="btn ghost sm" style="margin-top: 12px" (click)="charger()">
-            Réessayer
+            {{ 'Réessayer' | t }}
           </button>
         </div>
       } @else if (tous() === null) {
@@ -165,9 +180,9 @@
                 @if (e.meilleurChoix) {
                   <span class="badge primary">
                     @if (reponse()) {
-                      <app-icon name="spark" [size]="12" />Choix de l’assistant
+                      <app-icon name="spark" [size]="12" />{{ 'Choix de l’assistant' | t }}
                     } @else {
-                      Meilleur choix
+                      {{ 'Meilleur choix' | t }}
                     }
                   </span>
                 }
@@ -181,49 +196,59 @@
                 >
                 <span
                   ><app-icon name="clock" [size]="14" />{{
-                    e.fileOuverte ? 'Ouvert · ferme ' + e.heureFermeture + ' h' : 'File en pause'
+                    (e.fileOuverte ? 'Ouvert · ferme {h} h' : 'File en pause')
+                      | t: { h: e.heureFermeture }
                   }}</span
                 >
               </div>
               @if (e.fileOuverte) {
                 <div class="row wrap services">
                   @for (p of services(e); track p.id) {
-                    <span class="badge">{{ p.nom }} {{ p.dureeMinutes }} min</span>
+                    <span class="badge"
+                      >{{ p.nom | t }} {{ '{n} min' | t: { n: p.dureeMinutes } }}</span
+                    >
                   }
-                  <span class="badge"
-                    >{{ e.postesOuverts }} poste{{ e.postesOuverts > 1 ? 's' : '' }}</span
-                  >
+                  <span class="badge">{{
+                    (e.postesOuverts > 1 ? '{n} postes' : '{n} poste') | t: { n: e.postesOuverts }
+                  }}</span>
                 </div>
               }
             </div>
             <div class="wait">
               @if (e.fileOuverte) {
-                <div class="small muted">Attente</div>
+                <div class="small muted">{{ 'Attente' | t }}</div>
                 <div class="v" [class]="'c-' + fmt.badgeAttente(e.attenteMinutes)">
-                  ~{{ e.attenteMinutes }} min
+                  {{ '~{n} min' | t: { n: e.attenteMinutes } }}
                 </div>
                 <div class="small muted">
-                  {{ e.personnesEnAttente }} personne{{ e.personnesEnAttente > 1 ? 's' : '' }}
+                  {{
+                    (e.personnesEnAttente > 1 ? '{n} personnes' : '{n} personne')
+                      | t: { n: e.personnesEnAttente }
+                  }}
                 </div>
-                <span class="btn sm">Rejoindre</span>
+                <span class="btn sm">{{ 'Rejoindre' | t }}</span>
               } @else {
-                <span class="badge danger">Fermé aux tickets</span>
+                <span class="badge danger">{{ 'Fermé aux tickets' | t }}</span>
               }
             </div>
           </a>
         } @empty {
           <div class="card vide">
-            <h2 class="titre-carte">Aucun établissement ne correspond</h2>
+            <h2 class="titre-carte">{{ 'Aucun établissement ne correspond' | t }}</h2>
             @if (reponse()) {
-              <p class="muted small">Retirez un filtre ou reformulez votre demande.</p>
+              <p class="muted small">{{ 'Retirez un filtre ou reformulez votre demande.' | t }}</p>
             } @else {
               <p class="muted small">
-                Retirez un filtre, ou décrivez votre besoin en une phrase et essayez avec l’IA.
+                {{
+                  'Retirez un filtre, ou décrivez votre besoin en une phrase et essayez avec l’IA.'
+                    | t
+                }}
               </p>
               @if (saisie().trim()) {
                 <button type="button" class="btn sm" style="margin-top: 12px" (click)="demander()">
-                  <app-icon name="spark" [size]="14" />Rechercher « {{ saisie().trim() }} » avec
-                  l’IA
+                  <app-icon name="spark" [size]="14" />{{
+                    'Rechercher « {texte} » avec l’IA' | t: { texte: saisie().trim() }
+                  }}
                 </button>
               }
             }
@@ -243,12 +268,15 @@
           <div class="grow">
             <b>{{ c.nom }}</b>
             <div class="small muted">
-              {{ fmt.distance(c.distanceKm) }} · ~{{ c.attenteMinutes }} min ·
-              {{ c.personnesEnAttente }} personne{{ c.personnesEnAttente > 1 ? 's' : '' }}
+              {{ fmt.distance(c.distanceKm) }} · {{ '~{n} min' | t: { n: c.attenteMinutes } }} ·
+              {{
+                (c.personnesEnAttente > 1 ? '{n} personnes' : '{n} personne')
+                  | t: { n: c.personnesEnAttente }
+              }}
             </div>
           </div>
           <button class="btn sm" (click)="ouvrir(c.slug)" [disabled]="!c.fileOuverte">
-            Rejoindre
+            {{ 'Rejoindre' | t }}
           </button>
         </div>
       }

@@ -18,6 +18,7 @@ import { PositionService } from '../../core/position.service';
 import { TempsReelService } from '../../core/temps-reel.service';
 import { Carte, Repere } from '../../shared/carte';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe, t } from '../../core/i18n/i18n';
 
 type Tri = 'score' | 'attente' | 'distance' | 'note';
 
@@ -47,7 +48,7 @@ const CATEGORIES = [
 @Component({
   selector: 'app-recherche',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, Icon, Carte],
+  imports: [RouterLink, FormsModule, Icon, Carte, TraductionPipe],
   templateUrl: './recherche.html',
   styleUrl: './recherche.css',
 })
@@ -77,7 +78,7 @@ export class Recherche implements OnInit {
   protected readonly mode = signal<'normal' | 'ia'>('normal');
   protected readonly reponse = signal<AssistantReponse | null>(null);
   protected readonly reflechit = signal(false);
-  protected readonly exemplesIa = EXEMPLES_IA;
+  protected readonly exemplesIa = EXEMPLES_IA.map((e) => t(e));
   /** Numéro de la dernière recherche lancée : une réponse plus ancienne qui arrive en retard est ignorée. */
   private numero = 0;
 
@@ -114,13 +115,13 @@ export class Recherche implements OnInit {
   protected readonly titre = computed(() => {
     const c = this.categories().find((x) => x.code === this.categorie());
     const base = this.reponse()
-      ? 'Résultats de l’assistant'
+      ? t('Résultats de l’assistant')
       : c && c.code
-        ? c.libelle
+        ? t(c.libelle)
         : this.texte()
           ? `« ${this.texte()} »`
-          : 'Établissements';
-    return `${base} près de l’Ariana`;
+          : t('Établissements');
+    return t('{base} près de l’Ariana', { base });
   });
 
   protected readonly ouverts = computed(
@@ -133,12 +134,14 @@ export class Recherche implements OnInit {
     if (!c) return [];
     return [
       c.besoin,
-      c.quartier ? `à ${c.quartier}` : null,
-      c.distanceMaxKm ? `à moins de ${String(c.distanceMaxKm).replace('.', ',')} km` : null,
-      c.attenteMax ? `${c.attenteMax} min d’attente au plus` : null,
-      c.avantHeure ? `avant ${c.avantHeure} h` : null,
-      c.petitPrix ? 'petit prix' : null,
-      c.priorite ? PRIORITES[c.priorite] : null,
+      c.quartier ? t('à {quartier}', { quartier: c.quartier }) : null,
+      c.distanceMaxKm
+        ? t('à moins de {n} km', { n: String(c.distanceMaxKm).replace('.', ',') })
+        : null,
+      c.attenteMax ? t('{n} min d’attente au plus', { n: c.attenteMax }) : null,
+      c.avantHeure ? t('avant {h} h', { h: c.avantHeure }) : null,
+      c.petitPrix ? t('petit prix') : null,
+      c.priorite ? t(PRIORITES[c.priorite]) : null,
     ].filter((x): x is string => !!x);
   });
 
@@ -147,7 +150,7 @@ export class Recherche implements OnInit {
       id: e.id,
       lat: e.latitude,
       lng: e.longitude,
-      texte: e.fileOuverte ? `${e.attenteMinutes} min` : '—',
+      texte: e.fileOuverte ? t('{n} min', { n: e.attenteMinutes }) : '—',
       style: !e.fileOuverte ? 'off' : e.attenteMinutes > 30 ? 'hot' : '',
     })),
   );
@@ -304,9 +307,5 @@ export class Recherche implements OnInit {
 
   services(e: EtablissementResume) {
     return e.prestations.slice(0, 2);
-  }
-
-  pluriel(n: number, mot: string) {
-    return `${n} ${mot}${n > 1 ? 's' : ''}`;
   }
 }

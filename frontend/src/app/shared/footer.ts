@@ -1,50 +1,77 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { TraductionPipe } from '../core/i18n/i18n';
 
 @Component({
   selector: 'app-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, TraductionPipe],
   template: ` <footer class="footer">
     <div class="container grid">
       <div>
         <div class="logo"><span class="logo-mark">D</span>Dourek</div>
         <p>
-          Faites la queue depuis chez vous.<br />Projet Web · SUP'COM 2026/2027<br />Med Elyes
-          Msolly · Med Aziz Ghazouani
+          {{ 'Faites la queue depuis chez vous.' | t }}<br />{{ 'Projet Web' | t }} · SUP’COM
+          2026/2027<br />Med Elyes Msolly · Med Aziz Ghazouani
         </p>
       </div>
       <div>
-        <h2>Clients</h2>
+        <h2>{{ 'Clients' | t }}</h2>
         <ul>
           @if (auth.connecte()) {
-            <li><a routerLink="/etablissements">Trouver un établissement</a></li>
-            <li><a routerLink="/ticket">Suivre mes tickets</a></li>
-            <li><a routerLink="/etablissements" fragment="assistant">Recherche avec l’IA</a></li>
+            <li>
+              <a routerLink="/etablissements">{{ 'Trouver un établissement' | t }}</a>
+            </li>
+            <li>
+              <a routerLink="/ticket">{{ 'Suivre mes tickets' | t }}</a>
+            </li>
+            <li>
+              <a routerLink="/etablissements" fragment="assistant">{{
+                'Recherche avec l’IA' | t
+              }}</a>
+            </li>
           } @else {
-            <li><a routerLink="/connexion">Se connecter</a></li>
-            <li><a routerLink="/inscription">Créer un compte</a></li>
+            <li>
+              <a routerLink="/connexion">{{ 'Se connecter' | t }}</a>
+            </li>
+            <li>
+              <a routerLink="/inscription">{{ 'Créer un compte' | t }}</a>
+            </li>
           }
         </ul>
       </div>
       <div>
-        <h2>Professionnels</h2>
+        <h2>{{ 'Professionnels' | t }}</h2>
         <ul>
-          <li><a routerLink="/pro/inscription">Créer ma file</a></li>
-          <li><a routerLink="/pro/tableau-de-bord">Tableau de bord</a></li>
-          <li><a routerLink="/pro/employe">Écran employé</a></li>
+          <li>
+            <a routerLink="/pro/inscription">{{ 'Créer ma file' | t }}</a>
+          </li>
+          <li>
+            <a routerLink="/pro/tableau-de-bord">{{ 'Tableau de bord' | t }}</a>
+          </li>
+          <li>
+            <a routerLink="/pro/employe">{{ 'Écran employé' | t }}</a>
+          </li>
         </ul>
       </div>
       <div>
-        <h2>Aide</h2>
+        <h2>{{ 'Aide' | t }}</h2>
         <ul>
-          <li><a routerLink="/aide/faq">FAQ</a></li>
-          <li><a routerLink="/aide/contact">Contact</a></li>
-          <li><a routerLink="/aide/confidentialite">Confidentialité</a></li>
+          <li>
+            <a routerLink="/aide/faq">{{ 'FAQ' | t }}</a>
+          </li>
+          <li>
+            <a routerLink="/aide/contact">{{ 'Contact' | t }}</a>
+          </li>
+          <li>
+            <a routerLink="/aide/confidentialite">{{ 'Confidentialité' | t }}</a>
+          </li>
         </ul>
       </div>
-      <div class="copy"><span>© 2026 Dourek</span><span>Français · العربية (bientôt)</span></div>
+      <div class="copy">
+        <span>{{ '© 2026 Dourek' | t }}</span><span>Français · العربية</span>
+      </div>
     </div>
   </footer>`,
   styles: `

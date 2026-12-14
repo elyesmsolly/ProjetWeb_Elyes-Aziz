@@ -7,7 +7,7 @@
         [queryParams]="lienAutre()"
         [class.on]="mode() === 'connexion'"
         [attr.aria-selected]="mode() === 'connexion'"
-        >Se connecter</a
+        >{{ 'Se connecter' | t }}</a
       >
       <a
         role="tab"
@@ -15,23 +15,25 @@
         [queryParams]="lienAutre()"
         [class.on]="mode() === 'inscription'"
         [attr.aria-selected]="mode() === 'inscription'"
-        >Créer un compte</a
+        >{{ 'Créer un compte' | t }}</a
       >
     </div>
 
     @if (mode() === 'connexion') {
-      <h1>Bon retour</h1>
+      <h1>{{ 'Bon retour' | t }}</h1>
       <p class="small muted sous">
-        Connectez-vous pour trouver un établissement, prendre un ticket et suivre votre place en
-        direct.
+        {{
+          'Connectez-vous pour trouver un établissement, prendre un ticket et suivre votre place en direct.'
+            | t
+        }}
       </p>
     } @else {
-      <h1>Créer mon compte client</h1>
+      <h1>{{ 'Créer mon compte client' | t }}</h1>
       <p class="small muted sous">
-        Gratuit. Votre nom et votre téléphone seront proposés à chaque ticket.
+        {{ 'Gratuit. Votre nom et votre téléphone seront proposés à chaque ticket.' | t }}
       </p>
       <div class="field">
-        <label class="label" for="nom">Nom et prénom</label>
+        <label class="label" for="nom">{{ 'Nom et prénom' | t }}</label>
         <input
           id="nom"
           class="input"
@@ -44,7 +46,7 @@
     }
 
     <div class="field">
-      <label class="label" for="email">E-mail</label>
+      <label class="label" for="email">{{ 'E-mail' | t }}</label>
       <input
         id="email"
         class="input"
@@ -59,7 +61,7 @@
 
     @if (mode() === 'inscription') {
       <div class="field">
-        <label class="label" for="tel">Téléphone</label>
+        <label class="label" for="tel">{{ 'Téléphone' | t }}</label>
         <input
           id="tel"
           class="input"
@@ -70,12 +72,14 @@
           (ngModelChange)="telephone.set($event)"
           placeholder="+216 ·· ··· ···"
         />
-        <div class="small muted aide">Pour vous prévenir quand votre tour approche.</div>
+        <div class="small muted aide">
+          {{ 'Pour vous prévenir quand votre tour approche.' | t }}
+        </div>
       </div>
     }
 
     <div class="field">
-      <label class="label" for="mdp">Mot de passe</label>
+      <label class="label" for="mdp">{{ 'Mot de passe' | t }}</label>
       <div class="mdp">
         <input
           id="mdp"
@@ -91,7 +95,7 @@
           type="button"
           class="oeil"
           (click)="voir.set(!voir())"
-          [attr.aria-label]="voir() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+          [attr.aria-label]="(voir() ? 'Masquer le mot de passe' : 'Afficher le mot de passe') | t"
         >
           <app-icon name="eye" [size]="18" />
         </button>
@@ -99,15 +103,17 @@
     </div>
 
     @if (erreur()) {
-      <p class="error" role="alert">{{ erreur() }}</p>
+      <p class="error" role="alert">{{ erreur() | t }}</p>
     }
 
     <button class="btn lg block" type="submit" [disabled]="envoi()">
-      {{ mode() === 'connexion' ? 'Se connecter' : 'Créer mon compte' }} <app-icon name="arrow" />
+      {{ (mode() === 'connexion' ? 'Se connecter' : 'Créer mon compte') | t }}
+      <app-icon name="arrow" />
     </button>
 
     <p class="small muted centre pro">
-      Vous êtes un commerce ? <a class="lien" routerLink="/pro/connexion">Espace pro</a>
+      {{ 'Vous êtes un commerce ?' | t }}
+      <a class="lien" routerLink="/pro/connexion">{{ 'Espace pro' | t }}</a>
     </p>
   </form>
 </div>

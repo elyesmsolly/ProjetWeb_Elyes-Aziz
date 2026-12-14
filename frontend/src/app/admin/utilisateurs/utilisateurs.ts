@@ -4,12 +4,13 @@ import { BoutonConfirmer } from '../../shared/bouton-confirmer';
 import { creerEcran } from '../../core/ecran';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { EtatChargement } from '../../shared/etat-chargement';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** Administration : Utilisateurs & rôles. */
 @Component({
   selector: 'app-admin-utilisateurs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EnteteEcran, EtatChargement, BoutonConfirmer],
+  imports: [EnteteEcran, EtatChargement, BoutonConfirmer, TraductionPipe],
   template: `
     <app-entete-ecran
       titre="Utilisateurs & rôles"
@@ -27,14 +28,15 @@ import { EtatChargement } from '../../shared/etat-chargement';
                   {{ u.email }}{{ u.etablissement ? ' · ' + u.etablissement : '' }}
                 </div>
               </div>
-              <span class="badge primary">{{ roles[u.role] }}</span>
+              <span class="badge primary">{{ roles[u.role] | t }}</span>
               @if (u.role === 'GERANT' || u.role === 'EMPLOYE') {
                 <button
                   class="btn ghost sm"
                   type="button"
                   [disabled]="ecran.occupe()"
                   [attr.aria-label]="
-                    (u.role === 'GERANT' ? 'Passer employé' : 'Passer gérant') + ' : ' + u.nom
+                    (u.role === 'GERANT' ? 'Passer employé : {nom}' : 'Passer gérant : {nom}')
+                      | t: { nom: u.nom }
                   "
                   (click)="
                     ecran.agir(
@@ -43,7 +45,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
                     )
                   "
                 >
-                  {{ u.role === 'GERANT' ? 'Passer employé' : 'Passer gérant' }}
+                  {{ (u.role === 'GERANT' ? 'Passer employé' : 'Passer gérant') | t }}
                 </button>
               }
               @if (u.suspendu) {
@@ -51,22 +53,22 @@ import { EtatChargement } from '../../shared/etat-chargement';
                   class="btn ghost sm"
                   type="button"
                   [disabled]="ecran.occupe()"
-                  [attr.aria-label]="'Réactiver ' + u.nom"
+                  [attr.aria-label]="'Réactiver {nom}' | t: { nom: u.nom }"
                   (click)="ecran.agir(api.suspendreUtilisateur(u.id, false), 'Compte réactivé.')"
                 >
-                  Réactiver
+                  {{ 'Réactiver' | t }}
                 </button>
               } @else if (u.role !== 'ADMIN') {
                 <app-bouton-confirmer
                   libelle="Suspendre"
-                  [description]="'Suspendre ' + u.nom"
+                  [description]="'Suspendre {nom}' | t: { nom: u.nom }"
                   [desactive]="ecran.occupe()"
                   (confirme)="ecran.agir(api.suspendreUtilisateur(u.id, true), 'Compte suspendu.')"
                 />
               }
             </li>
           } @empty {
-            <li class="muted">Aucun utilisateur.</li>
+            <li class="muted">{{ 'Aucun utilisateur.' | t }}</li>
           }
         </ul>
       } @else {

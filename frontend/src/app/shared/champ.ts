@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChampFormulaire } from '../core/models';
+import { TraductionPipe } from '../core/i18n/i18n';
 
 /** Affiche un champ du formulaire défini par le gérant (fiche établissement et aperçu du constructeur). */
 @Component({
   selector: 'app-champ',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, TraductionPipe],
   template: ` @let c = champ();
     @if (c.type === 'CASE') {
       <label class="case">
@@ -18,7 +19,7 @@ import { ChampFormulaire } from '../core/models';
           [disabled]="apercu()"
         />
         <span
-          >{{ c.label }}
+          >{{ c.label | t }}
           @if (c.obligatoire) {
             <span class="req">*</span>
           }
@@ -26,7 +27,7 @@ import { ChampFormulaire } from '../core/models';
       </label>
     } @else {
       <label class="label" [attr.for]="id()"
-        >{{ c.label }}
+        >{{ c.label | t }}
         @if (c.obligatoire) {
           <span class="req">*</span>
         }
@@ -39,7 +40,7 @@ import { ChampFormulaire } from '../core/models';
             [name]="c.cle"
             [ngModel]="valeur()"
             (ngModelChange)="valeur.set($event)"
-            [placeholder]="c.aide ?? ''"
+            [placeholder]="c.aide | t"
             [readonly]="apercu()"
             maxlength="500"
           ></textarea>
@@ -48,7 +49,7 @@ import { ChampFormulaire } from '../core/models';
           <div
             class="seg"
             role="radiogroup"
-            [attr.aria-label]="c.label"
+            [attr.aria-label]="c.label | t"
             [style.--n]="c.options.length > 3 ? 2 : c.options.length"
           >
             @for (o of c.options; track o) {
@@ -59,7 +60,7 @@ import { ChampFormulaire } from '../core/models';
                 [class.on]="valeur() === o"
                 (click)="!apercu() && valeur.set(o)"
               >
-                {{ o }}
+                {{ o | t }}
               </button>
             }
           </div>
@@ -73,9 +74,9 @@ import { ChampFormulaire } from '../core/models';
             (ngModelChange)="valeur.set($event)"
             [disabled]="apercu()"
           >
-            <option value="" disabled>Choisir…</option>
+            <option value="" disabled>{{ 'Choisir…' | t }}</option>
             @for (o of c.options; track o) {
-              <option [value]="o">{{ o }}</option>
+              <option [value]="o">{{ o | t }}</option>
             }
           </select>
         }
@@ -87,7 +88,7 @@ import { ChampFormulaire } from '../core/models';
             [type]="typeHtml()"
             [ngModel]="valeur()"
             (ngModelChange)="valeur.set($event)"
-            [placeholder]="c.type === 'TELEPHONE' ? '+216 •• ••• •••' : (c.aide ?? '')"
+            [placeholder]="c.type === 'TELEPHONE' ? '+216 •• ••• •••' : (c.aide | t)"
             [readonly]="apercu()"
             [attr.inputmode]="
               c.type === 'TELEPHONE' ? 'tel' : c.type === 'NOMBRE' ? 'numeric' : null
@@ -97,7 +98,7 @@ import { ChampFormulaire } from '../core/models';
         }
       }
       @if (c.aide && c.type !== 'TEXTE_LONG' && c.type !== 'TEXTE') {
-        <div class="small muted aide">{{ c.aide }}</div>
+        <div class="small muted aide">{{ c.aide | t }}</div>
       }
     }`,
   styles: `

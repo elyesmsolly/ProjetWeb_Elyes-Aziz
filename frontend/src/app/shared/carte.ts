@@ -13,6 +13,7 @@ import {
 import { Injector, inject } from '@angular/core';
 import * as L from 'leaflet';
 import { CarteStyles } from './carte-styles';
+import { TraductionPipe, t } from '../core/i18n/i18n';
 
 export interface Repere {
   id: string | number;
@@ -25,17 +26,17 @@ export interface Repere {
 /** Carte Leaflet + OpenStreetMap : un repère par établissement avec l'attente écrite dessus. */
 @Component({
   selector: 'app-carte',
-  imports: [CarteStyles],
+  imports: [CarteStyles, TraductionPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.plein]': 'plein()', '(document:keydown.escape)': 'basculerPlein(false)' },
   template: ` <app-carte-styles hidden />
-    <div #zone class="zone" role="region" aria-label="Carte des établissements"></div>
+    <div #zone class="zone" role="region" [attr.aria-label]="'Carte des établissements' | t"></div>
     <button
       type="button"
       class="agrandir"
       (click)="basculerPlein(!plein())"
-      [attr.aria-label]="plein() ? 'Réduire la carte' : 'Agrandir la carte'"
-      [title]="plein() ? 'Réduire (Échap)' : 'Agrandir'"
+      [attr.aria-label]="(plein() ? 'Réduire la carte' : 'Agrandir la carte') | t"
+      [title]="(plein() ? 'Réduire (Échap)' : 'Agrandir') | t"
     >
       @if (plein()) {
         <svg
@@ -93,7 +94,7 @@ export interface Repere {
     .agrandir {
       position: absolute;
       top: 10px;
-      right: 10px;
+      inset-inline-end: 10px;
       z-index: 1000;
       width: 36px;
       height: 36px;
@@ -201,7 +202,9 @@ export class Carte implements AfterViewInit, OnDestroy {
         .on('click', () => this.choisir.emit(r.id))
         .addTo(this.couche);
       // Un repère Leaflet est un « button » : il lui faut un nom lisible par les lecteurs d'écran.
-      marqueur.getElement()?.setAttribute('aria-label', `Repère sur la carte : ${r.texte}`);
+      marqueur
+        .getElement()
+        ?.setAttribute('aria-label', t('Repère sur la carte : {texte}', { texte: r.texte }));
     }
     if (this.premier && reperes.length > 1) {
       const pts = reperes.map((r) => [r.lat, r.lng] as [number, number]);

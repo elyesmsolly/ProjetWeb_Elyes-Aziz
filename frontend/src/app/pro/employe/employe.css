@@ -13,10 +13,10 @@
   background: var(--surface);
 }
 .topbar .logo {
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 .droite {
-  margin-left: auto;
+  margin-inline-start: auto;
   gap: 10px;
   flex-wrap: wrap;
 }
@@ -79,7 +79,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin-top: 20px;
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 .answers > div {

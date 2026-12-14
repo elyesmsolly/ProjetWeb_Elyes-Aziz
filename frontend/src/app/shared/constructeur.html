@@ -1,10 +1,12 @@
 <section class="card ia" aria-labelledby="ia-titre">
   <div class="bot" aria-hidden="true"><app-icon name="spark" /></div>
   <div class="ia-corps">
-    <h2 class="titre-carte" id="ia-titre">Créer le formulaire avec l’IA</h2>
+    <h2 class="titre-carte" id="ia-titre">{{ 'Créer le formulaire avec l’IA' | t }}</h2>
     <p class="small muted">
-      Décrivez votre activité et ce que vous voulez savoir de vos clients. L’IA propose les champs,
-      puis vous les modifiez comme vous voulez.
+      {{
+        'Décrivez votre activité et ce que vous voulez savoir de vos clients. L’IA propose les champs, puis vous les modifiez comme vous voulez.'
+          | t
+      }}
     </p>
     <form class="ia-saisie" (ngSubmit)="proposer()">
       <textarea
@@ -14,8 +16,10 @@
         maxlength="600"
         [ngModel]="description()"
         (ngModelChange)="description.set($event)"
-        placeholder="Ex. « Laboratoire d’analyses : date de naissance, à jeun ou non, type d’ordonnance »"
-        aria-label="Description de votre activité et des informations à demander"
+        [placeholder]="
+          'Ex. « Laboratoire d’analyses : date de naissance, à jeun ou non, type d’ordonnance »' | t
+        "
+        [attr.aria-label]="'Description de votre activité et des informations à demander' | t"
       ></textarea>
       <button
         class="btn"
@@ -23,36 +27,34 @@
         [disabled]="generation() || description().trim().length < 3"
       >
         @if (generation()) {
-          <span class="spinner"></span>Création…
+          <span class="spinner"></span>{{ 'Création…' | t }}
         } @else {
-          <app-icon name="spark" [size]="16" />Proposer un formulaire
+          <app-icon name="spark" [size]="16" />{{ 'Proposer un formulaire' | t }}
         }
       </button>
     </form>
     @if (erreurIa()) {
-      <p class="error" role="alert">{{ erreurIa() }}</p>
+      <p class="error" role="alert">{{ erreurIa() | t }}</p>
     } @else if (proposition(); as p) {
       <div class="row wrap ia-resultat" role="status">
         <span class="small"
-          ><b
-            >{{ p.ajoutes }} champ{{ p.ajoutes > 1 ? 's' : '' }} proposé{{
-              p.ajoutes > 1 ? 's' : ''
-            }}</b
-          >
-          en plus du nom et du téléphone. Vérifiez-les ci-dessous avant de continuer.
+          ><b>{{
+            (p.ajoutes > 1 ? '{n} champs proposés' : '{n} champ proposé') | t: { n: p.ajoutes }
+          }}</b>
+          {{ 'en plus du nom et du téléphone. Vérifiez-les ci-dessous avant de continuer.' | t }}
           @if (p.source === 'local') {
-            <span class="muted"
-              >(proposition par mots-clés : aucune IA n’est configurée sur ce serveur)</span
-            >
+            <span class="muted">{{
+              '(proposition par mots-clés : aucune IA n’est configurée sur ce serveur)' | t
+            }}</span>
           }
         </span>
         <button type="button" class="chip" (click)="annulerProposition()">
-          Annuler et reprendre mon formulaire
+          {{ 'Annuler et reprendre mon formulaire' | t }}
         </button>
       </div>
     } @else {
       <div class="row wrap exemples">
-        <span class="small muted">Exemples :</span>
+        <span class="small muted">{{ 'Exemples :' | t }}</span>
         @for (ex of exemplesIa; track ex) {
           <button type="button" class="chip" (click)="description.set(ex)">{{ ex }}</button>
         }
@@ -63,7 +65,7 @@
 
 <div class="builder" cdkDropListGroup>
   <div class="card palette">
-    <div class="titre-col">Ajouter un champ</div>
+    <div class="titre-col">{{ 'Ajouter un champ' | t }}</div>
     <div
       class="col outils"
       cdkDropList
@@ -79,20 +81,20 @@
           [cdkDragData]="o"
           (cdkDragStarted)="glisse = true"
           (click)="clicOutil(o.type)"
-          [attr.aria-label]="'Ajouter un champ ' + o.libelle"
+          [attr.aria-label]="'Ajouter un champ {type}' | t: { type: o.libelle | t }"
         >
-          <app-icon [name]="o.icone" />{{ o.libelle }}
+          <app-icon [name]="o.icone" />{{ o.libelle | t }}
           <div class="tool drag-preview" *cdkDragPreview>
-            <app-icon [name]="o.icone" />{{ o.libelle }}
+            <app-icon [name]="o.icone" />{{ o.libelle | t }}
           </div>
           <div class="tool ghost-tool" *cdkDragPlaceholder>
-            <app-icon [name]="o.icone" />{{ o.libelle }}
+            <app-icon [name]="o.icone" />{{ o.libelle | t }}
           </div>
         </button>
       }
     </div>
     <div class="small muted astuce">
-      Glissez un champ vers le formulaire, ou cliquez pour l’ajouter à la fin.
+      {{ 'Glissez un champ vers le formulaire, ou cliquez pour l’ajouter à la fin.' | t }}
     </div>
   </div>
 
@@ -111,7 +113,7 @@
           (click)="selection.set(c.cle)"
           (keydown.enter)="selection.set(c.cle)"
           tabindex="0"
-          [attr.aria-label]="c.label + ', ' + outil(c.type).libelle"
+          [attr.aria-label]="(c.label | t) + ', ' + (outil(c.type).libelle | t)"
         >
           <span class="poignee" cdkDragHandle aria-hidden="true"><app-icon name="grip" /></span>
           <div class="corps">
@@ -120,14 +122,14 @@
                 class="input titre-champ"
                 [ngModel]="c.label"
                 (ngModelChange)="modifier(c.cle, { label: $event })"
-                aria-label="Intitulé du champ"
+                [attr.aria-label]="'Intitulé du champ' | t"
                 maxlength="80"
                 (click)="$event.stopPropagation()"
               />
               <div class="small muted">
-                {{ outil(c.type).libelle }}
+                {{ outil(c.type).libelle | t }}
                 @if (c.cle === 'telephone') {
-                  · sert aux alertes
+                  {{ '· sert aux alertes' | t }}
                 }
               </div>
               @if (c.type === 'LISTE' || c.type === 'CHOIX') {
@@ -138,7 +140,7 @@
                         class="input"
                         [ngModel]="o"
                         (ngModelChange)="modifierOption(c, k, $event)"
-                        [attr.aria-label]="'Option ' + (k + 1)"
+                        [attr.aria-label]="'Option {n}' | t: { n: k + 1 }"
                         maxlength="60"
                       />
                       <button
@@ -146,14 +148,14 @@
                         class="icone-btn"
                         (click)="retirerOption(c, k)"
                         [disabled]="c.options.length <= 1"
-                        aria-label="Retirer l’option"
+                        [attr.aria-label]="'Retirer l’option' | t"
                       >
                         <app-icon name="x" [size]="14" />
                       </button>
                     </div>
                   }
                   <button type="button" class="btn link small" (click)="ajouterOption(c)">
-                    + Ajouter une option
+                    {{ '+ Ajouter une option' | t }}
                   </button>
                 </div>
               }
@@ -162,17 +164,17 @@
                   class="input aide"
                   [ngModel]="c.aide ?? ''"
                   (ngModelChange)="modifier(c.cle, { aide: $event || null })"
-                  placeholder="Texte d’aide (facultatif)"
-                  aria-label="Texte d’aide"
+                  [placeholder]="'Texte d’aide (facultatif)' | t"
+                  [attr.aria-label]="'Texte d’aide' | t"
                   maxlength="120"
                 />
               }
             } @else {
-              <b>{{ c.label }}</b>
+              <b>{{ c.label | t }}</b>
               <div class="small muted">
-                {{ outil(c.type).libelle }}
+                {{ outil(c.type).libelle | t }}
                 @if (c.cle === 'telephone') {
-                  · sert aux alertes
+                  {{ '· sert aux alertes' | t }}
                 }
                 @if (c.options.length) {
                   · {{ c.options.join(', ') }}
@@ -191,7 +193,7 @@
               (click)="modifier(c.cle, { obligatoire: !c.obligatoire })"
               [disabled]="verrouille(c)"
             >
-              Obligatoire <span class="switch sm" [class.on]="c.obligatoire"></span>
+              {{ 'Obligatoire' | t }} <span class="switch sm" [class.on]="c.obligatoire"></span>
             </button>
             @if (selection() === c.cle) {
               <div class="row outils-champ">
@@ -200,24 +202,34 @@
                   class="icone-btn"
                   (click)="deplacer(i, -1)"
                   [disabled]="i === 0"
-                  aria-label="Monter"
+                  [attr.aria-label]="'Monter' | t"
                 >
-                  <app-icon name="arrow" [size]="16" style="transform: rotate(-90deg)" />
+                  <app-icon
+                    class="fixe"
+                    name="arrow"
+                    [size]="16"
+                    style="transform: rotate(-90deg)"
+                  />
                 </button>
                 <button
                   type="button"
                   class="icone-btn"
                   (click)="deplacer(i, 1)"
                   [disabled]="i === champs().length - 1"
-                  aria-label="Descendre"
+                  [attr.aria-label]="'Descendre' | t"
                 >
-                  <app-icon name="arrow" [size]="16" style="transform: rotate(90deg)" />
+                  <app-icon
+                    class="fixe"
+                    name="arrow"
+                    [size]="16"
+                    style="transform: rotate(90deg)"
+                  />
                 </button>
                 <button
                   type="button"
                   class="icone-btn"
                   (click)="dupliquer(c)"
-                  aria-label="Dupliquer"
+                  [attr.aria-label]="'Dupliquer' | t"
                 >
                   <app-icon name="copy" [size]="16" />
                 </button>
@@ -226,7 +238,7 @@
                   class="icone-btn danger"
                   (click)="supprimer(c)"
                   [disabled]="verrouille(c)"
-                  [attr.aria-label]="verrouille(c) ? 'Champ indispensable' : 'Supprimer'"
+                  [attr.aria-label]="(verrouille(c) ? 'Champ indispensable' : 'Supprimer') | t"
                 >
                   <app-icon name="trash" [size]="16" />
                 </button>
@@ -236,7 +248,7 @@
           <div class="fld placeholder" *cdkDragPlaceholder></div>
         </div>
       }
-      <div class="drop">Déposez un champ ici</div>
+      <div class="drop">{{ 'Déposez un champ ici' | t }}</div>
     </div>
     <p class="sr-only" aria-live="polite">{{ annonce() }}</p>
   </div>
@@ -247,7 +259,8 @@
         <i></i><i></i><i></i><span class="url">{{ adresse() }}</span>
       </div>
       <div class="row between entete">
-        <b>{{ nomEtablissement() }} · Vos informations</b><span class="badge primary">Aperçu</span>
+        <b>{{ nomEtablissement() | t }} · {{ 'Vos informations' | t }}</b
+        ><span class="badge primary">{{ 'Aperçu' | t }}</span>
       </div>
       <div class="in">
         @for (c of champs(); track c.cle) {
@@ -257,7 +270,9 @@
             (valeurChange)="repondreApercu(c.cle, $event)"
           />
         }
-        <button type="button" class="btn block" tabindex="-1">Prendre mon ticket</button>
+        <button type="button" class="btn block" tabindex="-1">
+          {{ 'Prendre mon ticket' | t }}
+        </button>
       </div>
     </div>
   </div>

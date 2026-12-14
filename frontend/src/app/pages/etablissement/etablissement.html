@@ -1,17 +1,17 @@
 <div class="container page">
   @if (erreur()) {
     <div class="card vide">
-      <h2>{{ erreur() }}</h2>
-      <a class="btn" routerLink="/etablissements" style="margin-top: 16px"
-        >Voir les établissements</a
-      >
+      <h2>{{ erreur() | t }}</h2>
+      <a class="btn" routerLink="/etablissements" style="margin-top: 16px">{{
+        'Voir les établissements' | t
+      }}</a>
     </div>
   } @else if (detail(); as d) {
     @let r = d.resume;
-    <nav class="small muted fil" aria-label="Fil d’Ariane">
-      <a routerLink="/etablissements">Établissements</a> ›
+    <nav class="small muted fil" [attr.aria-label]="'Fil d’Ariane' | t">
+      <a routerLink="/etablissements">{{ 'Établissements' | t }}</a> ›
       <a routerLink="/etablissements" [queryParams]="{ categorie: r.categorie }">{{
-        r.categorieLibelle
+        r.categorieLibelle | t
       }}</a>
       › <b>{{ r.nom }}</b>
     </nav>
@@ -27,7 +27,7 @@
             <div class="meta small muted">
               <span
                 ><app-icon [name]="fmt.icone(r.categorie, r.categorieLibelle)" [size]="14" />{{
-                  r.categorieLibelle
+                  r.categorieLibelle | t
                 }}</span
               >
               <span
@@ -36,46 +36,46 @@
               >
               <span
                 ><app-icon name="star" [size]="14" />{{ fmt.note(r.note) }} ({{
-                  r.nombreAvis
-                }}
-                avis)</span
+                  '{n} avis' | t: { n: r.nombreAvis }
+                }})</span
               >
             </div>
           </div>
           @if (r.fileOuverte) {
             <span class="badge ok etat"
-              ><span class="dot live"></span>Ouvert · ferme à {{ r.heureFermeture }} h</span
+              ><span class="dot live"></span
+              >{{ 'Ouvert · ferme à {h} h' | t: { h: r.heureFermeture } }}</span
             >
           } @else {
-            <span class="badge danger etat">File en pause</span>
+            <span class="badge danger etat">{{ 'File en pause' | t }}</span>
           }
         </div>
         @if (d.description) {
-          <p class="muted">{{ d.description }}</p>
+          <p class="muted">{{ d.description | t }}</p>
         }
 
         <div class="card live" aria-live="polite">
           <div>
             <div class="v">{{ r.personnesEnAttente }}</div>
             <div class="small muted">
-              personne{{ r.personnesEnAttente > 1 ? 's' : '' }} en attente
+              {{ (r.personnesEnAttente > 1 ? 'personnes en attente' : 'personne en attente') | t }}
             </div>
           </div>
           <div>
-            <div class="v">~{{ r.attenteMinutes }} min</div>
-            <div class="small muted">attente estimée</div>
+            <div class="v">{{ '~{n} min' | t: { n: r.attenteMinutes } }}</div>
+            <div class="small muted">{{ 'attente estimée' | t }}</div>
           </div>
           <div>
             <div class="v">{{ r.postesOuverts }}</div>
             <div class="small muted">
-              poste{{ r.postesOuverts > 1 ? 's' : '' }} ouvert{{ r.postesOuverts > 1 ? 's' : '' }}
+              {{ (r.postesOuverts > 1 ? 'postes ouverts' : 'poste ouvert') | t }}
             </div>
           </div>
         </div>
 
         <div>
-          <h2 class="etape">1. Choisissez une prestation</h2>
-          <div class="col" style="gap: 10px" role="radiogroup" aria-label="Prestation">
+          <h2 class="etape">{{ '1. Choisissez une prestation' | t }}</h2>
+          <div class="col" style="gap: 10px" role="radiogroup" [attr.aria-label]="'Prestation' | t">
             @for (p of r.prestations; track p.id) {
               <button
                 type="button"
@@ -87,12 +87,12 @@
               >
                 <span class="radio"></span>
                 <span class="nom"
-                  ><b>{{ p.nom }}</b>
+                  ><b>{{ p.nom | t }}</b>
                   @if (p.description) {
-                    <span class="small muted">{{ p.description }}</span>
+                    <span class="small muted">{{ p.description | t }}</span>
                   }
                 </span>
-                <span class="small muted">~{{ p.dureeMinutes }} min</span>
+                <span class="small muted">{{ '~{n} min' | t: { n: p.dureeMinutes } }}</span>
                 <b>{{ fmt.prix(p.prix) }}</b>
               </button>
             }
@@ -100,16 +100,16 @@
         </div>
 
         <div class="card">
-          <h3 style="margin-bottom: 10px">Infos pratiques</h3>
+          <h3 style="margin-bottom: 10px">{{ 'Infos pratiques' | t }}</h3>
           <div class="row infos">
             <div class="small grow horaires">
-              <b>Horaires</b>
+              <b>{{ 'Horaires' | t }}</b>
               @for (l of horaires(); track $index) {
                 <div>{{ l }}</div>
               }
               @if (d.telephone) {
                 <div style="margin-top: 8px">
-                  <b>Téléphone</b>
+                  <b>{{ 'Téléphone' | t }}</b>
                   <div>{{ d.telephone }}</div>
                 </div>
               }
@@ -127,32 +127,35 @@
 
       @if (!auth.client()) {
         <div class="card sticky form connecte-toi">
-          <h2>2. Prendre un ticket</h2>
+          <h2>{{ '2. Prendre un ticket' | t }}</h2>
           <p class="muted">
-            Connectez-vous pour prendre un ticket chez {{ r.nom }} et suivre votre place en direct.
+            {{
+              'Connectez-vous pour prendre un ticket chez {nom} et suivre votre place en direct.'
+                | t: { nom: r.nom }
+            }}
           </p>
           <div class="row between small resume">
-            <span class="muted">{{ prestation()?.nom }} · passage estimé</span
-            ><b>vers {{ passage() }}</b>
+            <span class="muted">{{ prestation()?.nom | t }} · {{ 'passage estimé' | t }}</span
+            ><b>{{ 'vers {h}' | t: { h: passage() } }}</b>
           </div>
           <a
             class="btn lg block"
             routerLink="/connexion"
             [queryParams]="{ retour: '/etablissements/' + slug() }"
-            >Se connecter <app-icon name="arrow"
+            >{{ 'Se connecter' | t }} <app-icon name="arrow"
           /></a>
           <a
             class="btn ghost block"
             routerLink="/inscription"
             [queryParams]="{ retour: '/etablissements/' + slug() }"
-            >Créer un compte gratuit</a
+            >{{ 'Créer un compte gratuit' | t }}</a
           >
         </div>
       } @else {
         <form class="card sticky form" (ngSubmit)="prendreTicket()" novalidate>
-          <h2>2. Vos informations</h2>
+          <h2>{{ '2. Vos informations' | t }}</h2>
           <div class="small muted sous">
-            Formulaire demandé par {{ r.nom }} · v{{ d.formulaire.version }}
+            {{ 'Formulaire demandé par {nom} · v{v}' | t: { nom: r.nom, v: d.formulaire.version } }}
           </div>
           @for (c of d.formulaire.champs; track c.cle) {
             <app-champ
@@ -169,20 +172,23 @@
               [ngModel]="prioritaire()"
               (ngModelChange)="prioritaire.set($event)"
             />
-            Je suis prioritaire (âge, grossesse, handicap)
+            {{ 'Je suis prioritaire (âge, grossesse, handicap)' | t }}
           </label>
           <div class="divider"></div>
           <div class="row between small resume">
-            <span class="muted">{{ prestation()?.nom }} · passage estimé</span
-            ><b>vers {{ passage() }}</b>
+            <span class="muted">{{ prestation()?.nom | t }} · {{ 'passage estimé' | t }}</span
+            ><b>{{ 'vers {h}' | t: { h: passage() } }}</b>
           </div>
           @if (erreurForm()) {
-            <p class="error" role="alert">{{ erreurForm() }}</p>
+            <p class="error" role="alert">{{ erreurForm() | t }}</p>
           }
           <button class="btn lg block" type="submit" [disabled]="envoi() || !r.fileOuverte">
-            {{ r.fileOuverte ? 'Prendre mon ticket' : 'File en pause' }} <app-icon name="ticket" />
+            {{ (r.fileOuverte ? 'Prendre mon ticket' : 'File en pause') | t }}
+            <app-icon name="ticket" />
           </button>
-          <div class="small muted centre">Gratuit · vous pourrez annuler à tout moment</div>
+          <div class="small muted centre">
+            {{ 'Gratuit · vous pourrez annuler à tout moment' | t }}
+          </div>
         </form>
       }
     </div>

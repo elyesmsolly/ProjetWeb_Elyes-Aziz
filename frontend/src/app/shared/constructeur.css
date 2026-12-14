@@ -56,7 +56,7 @@
   height: auto;
   min-height: 32px;
   padding-block: 6px;
-  text-align: left;
+  text-align: start;
   white-space: normal;
   font-size: 13px;
 }
@@ -115,7 +115,7 @@
   font-weight: 500;
   background: var(--surface);
   width: 100%;
-  text-align: left;
+  text-align: start;
   cursor: grab;
   transition:
     border-color var(--t-fast) ease,
@@ -308,7 +308,7 @@
 }
 .mini .url {
   flex: 1;
-  margin-left: 10px;
+  margin-inline-start: 10px;
   height: 24px;
   border-radius: 6px;
   background: var(--surface);

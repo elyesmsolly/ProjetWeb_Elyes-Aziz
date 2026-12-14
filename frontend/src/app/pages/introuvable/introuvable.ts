@@ -1,17 +1,20 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** Adresse inconnue : on l'explique au lieu de renvoyer en silence vers l'accueil. */
 @Component({
   selector: 'app-introuvable',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, TraductionPipe],
   template: `
     <div class="container introuvable page-enter">
       <p class="display code" aria-hidden="true">404</p>
-      <h1>Cette page n’existe pas</h1>
-      <p class="muted">L’adresse est peut-être incomplète, ou la page a été déplacée.</p>
-      <a class="btn lg" routerLink="/">Revenir à l’accueil</a>
+      <h1>{{ 'Cette page n’existe pas' | t }}</h1>
+      <p class="muted">
+        {{ 'L’adresse est peut-être incomplète, ou la page a été déplacée.' | t }}
+      </p>
+      <a class="btn lg" routerLink="/">{{ 'Revenir à l’accueil' | t }}</a>
     </div>
   `,
   styles: `

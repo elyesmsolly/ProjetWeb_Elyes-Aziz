@@ -4,12 +4,12 @@ Plateforme de files d'attente virtuelles pour les petits commerces (barbiers, sa
 Le client trouve l'établissement qui a la plus courte attente, prend son ticket à distance et suit son tour en direct.
 Le gérant crée sa file, compose le formulaire que remplit le client, et l'employé appelle le suivant depuis son écran.
 
-Projet Web, Objectifs 3 et 4, SUP'COM 2026/2027 (encadrante : Dr. Maroua Nouioua).
+Projet Web (rendu final), SUP'COM 2026/2027 (encadrante : Dr. Maroua Nouioua).
 Réalisé par **Med Elyes Msolly** et **Med Aziz Ghazouani**.
 
 Livrable remis sous forme de ZIP. Comme le dépôt GitHub n'est pas joint, tout ce qui s'y trouve (branches, commits, répartition des tâches) est recopié dans ce README, section 6.
 
-> **Objectif 4 (finalisation et optimisation) : voir la section 7.**
+> **Objectif 4 (finalisation et optimisation) : voir la section 7. Version arabe : section 8.**
 
 ### Ce que demande l'Objectif 4, et où le trouver
 
@@ -29,6 +29,7 @@ Livrable remis sous forme de ZIP. Comme le dépôt GitHub n'est pas joint, tout 
 | Code propre et commenté, ESLint ou Prettier | Section 7.4 (`npm run verifier`) |
 | Tests sur plusieurs navigateurs et tailles d'écran | Sections 5.4 et 5.5 (Chrome, Edge, Firefox, WebKit) |
 | Travail d'équipe et répartition des rôles | Section 6 |
+| Version arabe (bouton « FR \| ع ») | Section 8 |
 
 ### Ce que demande l'Objectif 3, et où le trouver
 
@@ -278,6 +279,7 @@ backend/   API Spring Boot (package tn.supcom.dourek)
   config/       sécurité JWT, WebSocket, données de démo
 frontend/  application Angular
   src/app/core/     modèles, services API, authentification, temps réel
+  src/app/core/i18n/  traduction français / arabe (t(), pipe « t », dictionnaire ar.ts)
   src/app/shared/   en-tête, carte, champ dynamique, constructeur de formulaire
   src/app/pages/    accueil, recherche, établissement, ticket, compte client
   src/app/pro/      connexion, inscription, tableau de bord, formulaire, écran employé, services, équipe, paramètres, QR code
@@ -330,7 +332,7 @@ frontend/  application Angular
 cd backend
 mvn test
 ```
-40 tests, sans base de données ni clé d'IA :
+41 tests, sans base de données ni clé d'IA :
 - **recherche avec l'IA** : ce que notre code contrôle (identifiants inventés par le modèle ignorés, distance, attente et heure appliquées, files en pause jamais choisies, priorité du client), la liste complétée quand le modèle oublie un établissement d'un type, et le mode sans IA (« coiffure », « je veux boire quelque chose », « à moins de 3,5 km », « caffe ») ;
 - **formulaire par IA** : contrôle de la proposition du modèle (types, options, doublons, longueurs) et règles du mode sans IA ;
 - **recherche normale** : catégories devinées depuis le texte (« coiffure », « coupe femme », « prise de sang »…), mots utiles, fautes de frappe corrigées sans toucher aux vrais mots ;
@@ -453,6 +455,7 @@ Les tâches ont été suivies dans les Issues GitHub du dépôt, une par fonctio
 | 19 | `feature/objectif4-finalisation` | Objectif 4 : pages du sitemap, administration, UX, performances, ESLint et Prettier |
 | 20 | `fix/compte-admin` | Compte administrateur créé aussi avec PostgreSQL |
 | 21 | `docs/readme-objectif4` | README : exigences de l'Objectif 4, comptes, branches et historique |
+| 22 | `feature/version-arabe` | Version arabe : bouton FR \| ع, lecture de droite à gauche, assistant IA en arabe |
 
 ### 6.4 Historique des commits (`git log`, hors commits de fusion)
 
@@ -488,6 +491,9 @@ Les tâches ont été suivies dans les Issues GitHub du dépôt, une par fonctio
 | 2026-11-22 | `feature/objectif4-finalisation` | Objectif 4 : pages du sitemap, administration, UX, performances et qualité du code |
 | 2026-11-22 | `fix/compte-admin` | Compte administrateur créé aussi avec PostgreSQL, pas seulement avec le profil demo |
 | 2026-11-22 | `docs/readme-objectif4` | README : exigences de l'Objectif 4, compte administrateur, branches et historique |
+| 2026-12-14 | `feature/version-arabe` | Assistant : explication en arabe quand le site est affiché en arabe |
+| 2026-12-14 | `feature/version-arabe` | Version arabe : bouton FR \| ع, traduction de tout le site, lecture de droite à gauche et polices arabes |
+| 2026-12-14 | `feature/version-arabe` | README : version arabe (section 8), branche et historique |
 
 Chaque branche est ensuite fusionnée dans `main` par un commit « Fusion de *branche* dans main ».
 
@@ -508,7 +514,7 @@ Chaque branche est ensuite fusionnée dans `main` par un commit « Fusion de *br
 | Administration | Avis signalés, Catégories, Messages | `/admin/avis`, `/admin/categories`, `/admin/messages` |
 | Toutes | Page 404 | toute adresse inconnue |
 
-Reste à faire : la **version arabe** (sélecteur « FR | ع »), annoncée « bientôt » dans l'interface.
+La **version arabe** (sélecteur « FR | ع ») est faite : voir la section 8.
 
 ### 7.2 Routes ajoutées à l'API
 
@@ -539,3 +545,18 @@ npm run format     # remet le code en forme
 ```
 - Composants réutilisables dans `shared/` (en-têtes, états de chargement, confirmation, étoiles, champs, carte).
 - État commun des pages de données dans `core/ecran.ts` (chargement, erreur, action en cours).
+
+---
+
+## 8. Version arabe
+
+Le bouton **FR | ع** de l'en-tête change la langue de tout le site. Le choix est gardé dans le navigateur (`localStorage`) et la page se recharge dans la nouvelle langue.
+
+- **Traduction** (`frontend/src/app/core/i18n/`) : le français reste la langue du code ; chaque texte français sert de clé dans le dictionnaire `ar.ts` (environ 820 textes). Dans les gabarits : `{{ 'Mes tickets' | t }}`, avec des valeurs : `{{ 'Position {n}' | t: { n: pos } }}` ; dans le code TypeScript : `t('Ticket annulé.')`. Un texte absent du dictionnaire reste en français, il ne disparaît jamais.
+- **Ce qui est traduit** : toutes les pages (client, espace pro, écran employé, administration, aide), les titres d'onglet, les messages d'erreur du serveur, les messages de confirmation, les données de démonstration (catégories, prestations, descriptions, horaires) et les modèles de formulaire. Les noms propres (établissements, personnes, adresses) restent tels qu'ils ont été saisis.
+- **Lecture de droite à gauche** : `<html dir="rtl" lang="ar">`, propriétés CSS logiques (`margin-inline-start`, `inset-inline-end`…), flèches retournées, menu de l'espace pro qui s'ouvre à droite, interrupteurs inversés ; e-mails, téléphones et mots de passe restent saisis de gauche à droite.
+- **Polices** : Noto Sans Arabic et Noto Kufi Arabic (licence OFL), en woff2 locaux, chargées seulement quand une lettre arabe s'affiche (`unicode-range`).
+- **Dates et nombres** : locale Angular `ar-TN` (mois tunisiens, chiffres 0-9).
+- **Assistant IA** : la recherche envoie la langue au back-end (`langue: "ar"`) ; Gemini ou Claude expliquent alors leur choix en arabe standard, et la réponse sans IA existe aussi en arabe. La demande peut être écrite en arabe ou en dialecte tunisien avec une clé d'IA ; sans clé, l'analyse locale par mots-clés ne comprend que le français.
+
+Vérifié : 19 pages ouvertes en français et en arabe (Chromium, 1280 px et 390 px), aucun débordement horizontal, aucune erreur dans la console, aucun texte français restant hors noms propres.

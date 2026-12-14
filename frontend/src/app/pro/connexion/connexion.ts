@@ -4,11 +4,12 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiService, messageErreur } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-connexion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon],
+  imports: [FormsModule, RouterLink, Icon, TraductionPipe],
   templateUrl: './connexion.html',
   styleUrl: './connexion.css',
 })

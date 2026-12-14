@@ -20,11 +20,12 @@ import { badgeAttente, distance, heure, icone, note } from '../../core/format';
 import { TicketVue } from '../../core/models';
 import { TempsReelService } from '../../core/temps-reel.service';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe, t } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-accueil',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, Icon],
+  imports: [RouterLink, FormsModule, Icon, TraductionPipe],
   templateUrl: './accueil.html',
   styleUrl: './accueil.css',
 })
@@ -48,7 +49,7 @@ export class Accueil {
   });
 
   protected readonly fmt = { distance, note, badgeAttente, icone, heure };
-  protected readonly exemple = 'Je veux boire quelque chose';
+  protected readonly exemple = t('Je veux boire quelque chose');
 
   /**
    * Tickets en cours du client connecté (en attente ou appelé). L'API les donne déjà dans l'ordre de passage :

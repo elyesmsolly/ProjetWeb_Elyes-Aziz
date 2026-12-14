@@ -4,25 +4,26 @@ import { messageErreur } from '../core/api.service';
 import { CompteApi } from '../core/compte-api.service';
 import { Avis } from '../core/gestion.models';
 import { Etoiles } from './etoiles';
+import { TraductionPipe } from '../core/i18n/i18n';
 
 /** « Donner son avis » : dernière étape du parcours client dans le sitemap. */
 @Component({
   selector: 'app-avis-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Etoiles],
+  imports: [FormsModule, Etoiles, TraductionPipe],
   template: `
     <section class="card">
       @if (avis(); as a) {
-        <h2 class="titre-carte">Merci pour votre avis</h2>
+        <h2 class="titre-carte">{{ 'Merci pour votre avis' | t }}</h2>
         <app-etoiles [note]="a.note" />
         @if (a.commentaire) {
           <p class="small muted">{{ a.commentaire }}</p>
         }
       } @else if (pret()) {
-        <h2 class="titre-carte">Donner mon avis</h2>
+        <h2 class="titre-carte">{{ 'Donner mon avis' | t }}</h2>
         <form (ngSubmit)="envoyer()">
           <fieldset>
-            <legend class="small muted">Comment s’est passé votre passage ?</legend>
+            <legend class="small muted">{{ 'Comment s’est passé votre passage ?' | t }}</legend>
             @for (n of valeurs; track n) {
               <label class="choix" [class.on]="n <= note()">
                 <input
@@ -34,11 +35,11 @@ import { Etoiles } from './etoiles';
                   (ngModelChange)="note.set($event)"
                 />
                 <span aria-hidden="true">{{ n <= note() ? '★' : '☆' }}</span>
-                <span class="sr-only">{{ n }} sur 5</span>
+                <span class="sr-only">{{ '{n} sur 5' | t: { n: n } }}</span>
               </label>
             }
           </fieldset>
-          <label class="label" for="avis-texte">Commentaire (facultatif)</label>
+          <label class="label" for="avis-texte">{{ 'Commentaire (facultatif)' | t }}</label>
           <textarea
             id="avis-texte"
             class="input"
@@ -47,16 +48,16 @@ import { Etoiles } from './etoiles';
             [(ngModel)]="commentaire"
           ></textarea>
           @if (erreur()) {
-            <p class="error" role="alert">{{ erreur() }}</p>
+            <p class="error" role="alert">{{ erreur() | t }}</p>
           }
           <button class="btn envoyer" type="submit" [disabled]="!note() || envoi()">
-            {{ envoi() ? 'Envoi…' : 'Publier mon avis' }}
+            {{ (envoi() ? 'Envoi…' : 'Publier mon avis') | t }}
           </button>
         </form>
       } @else if (erreur()) {
-        <p class="error" role="alert">{{ erreur() }}</p>
+        <p class="error" role="alert">{{ erreur() | t }}</p>
       } @else {
-        <p class="small muted" role="status">Chargement de votre avis…</p>
+        <p class="small muted" role="status">{{ 'Chargement de votre avis…' | t }}</p>
       }
     </section>
   `,

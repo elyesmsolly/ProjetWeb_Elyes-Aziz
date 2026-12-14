@@ -23,6 +23,7 @@ import { ApiService, messageErreur } from '../core/api.service';
 import { ChampFormulaire, FormulairePropose, TypeChamp } from '../core/models';
 import { Champ } from './champ';
 import { Icon } from './icon';
+import { TraductionPipe, t } from '../core/i18n/i18n';
 
 interface Outil {
   type: TypeChamp;
@@ -50,9 +51,9 @@ export function nouveauChamp(type: TypeChamp): ChampFormulaire {
   return {
     cle: 'champ_' + Math.random().toString(36).slice(2, 8),
     type,
-    label: type === 'CASE' ? 'J’accepte d’être appelé par SMS' : outil.libelle,
+    label: t(type === 'CASE' ? 'J’accepte d’être appelé par SMS' : outil.libelle),
     obligatoire: false,
-    options: avecOptions ? ['Option 1', 'Option 2'] : [],
+    options: avecOptions ? [t('Option {n}', { n: 1 }), t('Option {n}', { n: 2 })] : [],
     aide: null,
   };
 }
@@ -81,6 +82,7 @@ const EXEMPLES_IA = [
     FormsModule,
     Icon,
     Champ,
+    TraductionPipe,
   ],
   templateUrl: './constructeur.html',
   styleUrl: './constructeur.css',
@@ -103,7 +105,7 @@ export class Constructeur {
   );
 
   // ---- création par l'IA
-  protected readonly exemplesIa = EXEMPLES_IA;
+  protected readonly exemplesIa = EXEMPLES_IA.map((e) => t(e));
   protected readonly description = signal('');
   protected readonly generation = signal(false);
   protected readonly erreurIa = signal<string | null>(null);
@@ -133,7 +135,12 @@ export class Constructeur {
         this.reponsesApercu.set({});
         this.generation.set(false);
         this.annonce.set(
-          `Formulaire proposé : ${ajoutes} champ${ajoutes > 1 ? 's' : ''} en plus du nom et du téléphone.`,
+          t(
+            ajoutes > 1
+              ? 'Formulaire proposé : {n} champs en plus du nom et du téléphone.'
+              : 'Formulaire proposé : {n} champ en plus du nom et du téléphone.',
+            { n: ajoutes },
+          ),
         );
       },
       error: (e) => {
@@ -150,7 +157,7 @@ export class Constructeur {
     this.selection.set(null);
     this.reponsesApercu.set({});
     this.proposition.set(null);
-    this.annonce.set('Proposition annulée : votre formulaire précédent est rétabli.');
+    this.annonce.set(t('Proposition annulée : votre formulaire précédent est rétabli.'));
   }
 
   verrouille(c: ChampFormulaire) {
@@ -167,13 +174,18 @@ export class Constructeur {
     const liste = [...this.champs()];
     if (e.previousContainer === e.container) {
       moveItemInArray(liste, e.previousIndex, e.currentIndex);
-      this.annonce.set(`Champ déplacé en position ${e.currentIndex + 1}.`);
+      this.annonce.set(t('Champ déplacé en position {n}.', { n: e.currentIndex + 1 }));
     } else {
       const outil = (e.previousContainer.data as Outil[])[e.previousIndex];
       const champ = nouveauChamp(outil.type);
       copyArrayItem([champ], liste, 0, e.currentIndex);
       this.selection.set(champ.cle);
-      this.annonce.set(`Champ « ${outil.libelle} » ajouté en position ${e.currentIndex + 1}.`);
+      this.annonce.set(
+        t('Champ « {type} » ajouté en position {n}.', {
+          type: t(outil.libelle),
+          n: e.currentIndex + 1,
+        }),
+      );
     }
     this.champs.set(liste);
   }
@@ -193,7 +205,7 @@ export class Constructeur {
     const champ = nouveauChamp(type);
     this.champs.update((l) => [...l, champ]);
     this.selection.set(champ.cle);
-    this.annonce.set(`Champ « ${this.outil(type).libelle} » ajouté à la fin.`);
+    this.annonce.set(t('Champ « {type} » ajouté à la fin.', { type: t(this.outil(type).libelle) }));
   }
 
   deplacer(i: number, delta: number) {
@@ -213,7 +225,7 @@ export class Constructeur {
   }
 
   ajouterOption(c: ChampFormulaire) {
-    this.modifier(c.cle, { options: [...c.options, `Option ${c.options.length + 1}`] });
+    this.modifier(c.cle, { options: [...c.options, t('Option {n}', { n: c.options.length + 1 })] });
   }
 
   retirerOption(c: ChampFormulaire, i: number) {
@@ -225,7 +237,7 @@ export class Constructeur {
     const copie = {
       ...c,
       cle: 'champ_' + Math.random().toString(36).slice(2, 8),
-      label: c.label + ' (copie)',
+      label: c.label + t(' (copie)'),
       options: [...c.options],
     };
     this.champs.update((l) => {
@@ -241,7 +253,7 @@ export class Constructeur {
     if (this.verrouille(c)) return;
     this.champs.update((l) => l.filter((x) => x.cle !== c.cle));
     this.selection.set(null);
-    this.annonce.set(`Champ « ${c.label} » supprimé.`);
+    this.annonce.set(t('Champ « {nom} » supprimé.', { nom: c.label }));
   }
 
   repondreApercu(cle: string, v: unknown) {

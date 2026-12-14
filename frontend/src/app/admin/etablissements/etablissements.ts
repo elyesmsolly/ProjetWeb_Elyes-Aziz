@@ -4,12 +4,13 @@ import { BoutonConfirmer } from '../../shared/bouton-confirmer';
 import { creerEcran } from '../../core/ecran';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { EtatChargement } from '../../shared/etat-chargement';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** Administration : Établissements. */
 @Component({
   selector: 'app-admin-etablissements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EnteteEcran, EtatChargement, BoutonConfirmer],
+  imports: [EnteteEcran, EtatChargement, BoutonConfirmer, TraductionPipe],
   template: `
     <app-entete-ecran
       titre="Établissements"
@@ -22,28 +23,28 @@ import { EtatChargement } from '../../shared/etat-chargement';
             <li>
               <div class="grow">
                 <b>{{ e.nom }}</b>
-                <div class="small muted">{{ e.categorie }} · {{ e.quartier }}</div>
+                <div class="small muted">{{ e.categorie | t }} · {{ e.quartier }}</div>
               </div>
               @if (e.suspendu) {
-                <span class="badge danger">Suspendu</span>
+                <span class="badge danger">{{ 'Suspendu' | t }}</span>
                 <button
                   class="btn ghost sm"
                   type="button"
                   [disabled]="ecran.occupe()"
-                  [attr.aria-label]="'Réactiver ' + e.nom"
+                  [attr.aria-label]="'Réactiver {nom}' | t: { nom: e.nom }"
                   (click)="
                     ecran.agir(api.suspendreEtablissement(e.id, false), 'Établissement réactivé.')
                   "
                 >
-                  Réactiver
+                  {{ 'Réactiver' | t }}
                 </button>
               } @else {
                 <span class="badge ok">{{
-                  e.fileOuverte ? 'En ligne' : 'En ligne · file en pause'
+                  (e.fileOuverte ? 'En ligne' : 'En ligne · file en pause') | t
                 }}</span>
                 <app-bouton-confirmer
                   libelle="Suspendre"
-                  [description]="'Suspendre ' + e.nom"
+                  [description]="'Suspendre {nom}' | t: { nom: e.nom }"
                   [desactive]="ecran.occupe()"
                   (confirme)="
                     ecran.agir(api.suspendreEtablissement(e.id, true), 'Établissement suspendu.')
@@ -52,7 +53,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
               }
             </li>
           } @empty {
-            <li class="muted">Aucun établissement.</li>
+            <li class="muted">{{ 'Aucun établissement.' | t }}</li>
           }
         </ul>
       } @else {

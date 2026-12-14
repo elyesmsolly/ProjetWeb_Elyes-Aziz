@@ -74,6 +74,13 @@ class AssistantServiceTest {
     }
 
     @Test
+    void laReponseSansIaExisteAussiEnArabe() {
+        assertThat(AssistantService.expliquerLocalementEnArabe(List.of(), 0)).startsWith("لا توجد");
+        assertThat(AssistantService.expliquerLocalementEnArabe(TOUS, TOUS.size()))
+                .contains(TOUS.getFirst().nom()).doesNotContain("Je vous conseille");
+    }
+
+    @Test
     void lesCriteresSontExtraitsSansIa() {
         Demande d = AssistantService.comprendreLocalement("Une barbe à Ennasr avant 18 h, pas trop cher", TOUS);
         assertThat(d.ids()).containsExactlyInAnyOrder(1L, 2L, 3L);

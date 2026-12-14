@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../shared/icon';
 import { PageEntete } from '../../shared/page-entete';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 const RUBRIQUES = [
   {
@@ -28,7 +29,7 @@ const RUBRIQUES = [
 @Component({
   selector: 'app-aide',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icon, PageEntete],
+  imports: [RouterLink, Icon, PageEntete, TraductionPipe],
   template: `
     <div class="container page-enter">
       <app-page-entete
@@ -39,8 +40,8 @@ const RUBRIQUES = [
         @for (r of rubriques; track r.lien) {
           <a class="card rubrique" [routerLink]="r.lien">
             <app-icon [name]="r.icone" [size]="28" />
-            <h2 class="titre-carte">{{ r.titre }}</h2>
-            <p class="small muted">{{ r.texte }}</p>
+            <h2 class="titre-carte">{{ r.titre | t }}</h2>
+            <p class="small muted">{{ r.texte | t }}</p>
           </a>
         }
       </div>

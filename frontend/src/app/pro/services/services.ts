@@ -7,12 +7,13 @@ import { BoutonConfirmer } from '../../shared/bouton-confirmer';
 import { creerEcran } from '../../core/ecran';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { EtatChargement } from '../../shared/etat-chargement';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** « Services » du tableau de bord. */
 @Component({
   selector: 'app-services',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, BoutonConfirmer, EnteteEcran, EtatChargement],
+  imports: [FormsModule, BoutonConfirmer, EnteteEcran, EtatChargement, TraductionPipe],
   template: `
     <app-entete-ecran
       titre="Services"
@@ -21,14 +22,16 @@ import { EtatChargement } from '../../shared/etat-chargement';
     <div class="gestion">
       <form class="card formulaire" (ngSubmit)="enregistrer()">
         <h2 class="titre-carte large">
-          {{ edition() ? 'Modifier le service' : 'Ajouter un service' }}
+          {{ (edition() ? 'Modifier le service' : 'Ajouter un service') | t }}
         </h2>
         <div>
-          <label class="label" for="service-nom">Nom</label>
+          <label class="label" for="service-nom">{{ 'Nom' | t }}</label>
           <input id="service-nom" class="input" name="nom" maxlength="80" [(ngModel)]="nom" />
         </div>
         <div>
-          <label class="label" for="service-description">Description (facultatif)</label>
+          <label class="label" for="service-description">{{
+            'Description (facultatif)' | t
+          }}</label>
           <input
             id="service-description"
             class="input"
@@ -38,7 +41,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
           />
         </div>
         <div>
-          <label class="label" for="service-duree">Durée (minutes)</label>
+          <label class="label" for="service-duree">{{ 'Durée (minutes)' | t }}</label>
           <input
             id="service-duree"
             class="input"
@@ -50,7 +53,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
           />
         </div>
         <div>
-          <label class="label" for="service-prix">Prix (DT)</label>
+          <label class="label" for="service-prix">{{ 'Prix (DT)' | t }}</label>
           <input
             id="service-prix"
             class="input"
@@ -63,10 +66,10 @@ import { EtatChargement } from '../../shared/etat-chargement';
         </div>
         <div class="row wrap large">
           <button class="btn" type="submit" [disabled]="ecran.occupe() || !nom().trim()">
-            {{ edition() ? 'Enregistrer' : 'Ajouter' }}
+            {{ (edition() ? 'Enregistrer' : 'Ajouter') | t }}
           </button>
           @if (edition()) {
-            <button class="btn ghost" type="button" (click)="vider()">Annuler</button>
+            <button class="btn ghost" type="button" (click)="vider()">{{ 'Annuler' | t }}</button>
           }
         </div>
       </form>
@@ -75,21 +78,21 @@ import { EtatChargement } from '../../shared/etat-chargement';
           @for (s of liste; track s.id) {
             <li>
               <div class="grow">
-                <b>{{ s.nom }}</b>
-                <div class="small muted">{{ s.description }}</div>
+                <b>{{ s.nom | t }}</b>
+                <div class="small muted">{{ s.description | t }}</div>
               </div>
-              <span class="badge">{{ s.dureeMinutes }} min</span>
+              <span class="badge">{{ '{n} min' | t: { n: s.dureeMinutes } }}</span>
               <b>{{ prix(s.prix) }}</b>
               <button
                 class="btn ghost sm"
                 type="button"
-                [attr.aria-label]="'Modifier ' + s.nom"
+                [attr.aria-label]="'Modifier {nom}' | t: { nom: s.nom }"
                 (click)="modifier(s)"
               >
-                Modifier
+                {{ 'Modifier' | t }}
               </button>
               <app-bouton-confirmer
-                [description]="'Supprimer ' + s.nom"
+                [description]="'Supprimer {nom}' | t: { nom: s.nom }"
                 [desactive]="ecran.occupe() || liste.length === 1"
                 (confirme)="retirer(s.id)"
               />

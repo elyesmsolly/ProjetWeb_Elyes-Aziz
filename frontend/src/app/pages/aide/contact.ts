@@ -5,12 +5,13 @@ import { messageErreur } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { CompteApi } from '../../core/compte-api.service';
 import { PageEntete } from '../../shared/page-entete';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** Le message est enregistré, puis lu dans Administration > Messages. */
 @Component({
   selector: 'app-contact',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, PageEntete],
+  imports: [FormsModule, RouterLink, PageEntete, TraductionPipe],
   template: `
     <div class="container page-enter texte">
       <app-page-entete
@@ -19,14 +20,14 @@ import { PageEntete } from '../../shared/page-entete';
       />
       @if (envoye()) {
         <div class="card merci" role="status">
-          <h2>Message envoyé</h2>
-          <p class="muted">L’administration de Dourek peut maintenant le lire.</p>
-          <a class="btn" routerLink="/aide">Retour à l’aide</a>
+          <h2>{{ 'Message envoyé' | t }}</h2>
+          <p class="muted">{{ 'L’administration de Dourek peut maintenant le lire.' | t }}</p>
+          <a class="btn" routerLink="/aide">{{ 'Retour à l’aide' | t }}</a>
         </div>
       } @else {
         <form class="card formulaire" (ngSubmit)="envoyer()">
           <div>
-            <label class="label" for="contact-nom">Votre nom</label>
+            <label class="label" for="contact-nom">{{ 'Votre nom' | t }}</label>
             <input
               id="contact-nom"
               class="input"
@@ -37,7 +38,7 @@ import { PageEntete } from '../../shared/page-entete';
             />
           </div>
           <div>
-            <label class="label" for="contact-email">Votre e-mail</label>
+            <label class="label" for="contact-email">{{ 'Votre e-mail' | t }}</label>
             <input
               id="contact-email"
               class="input"
@@ -49,7 +50,7 @@ import { PageEntete } from '../../shared/page-entete';
             />
           </div>
           <div class="large">
-            <label class="label" for="contact-sujet">Sujet</label>
+            <label class="label" for="contact-sujet">{{ 'Sujet' | t }}</label>
             <input
               id="contact-sujet"
               class="input"
@@ -59,7 +60,9 @@ import { PageEntete } from '../../shared/page-entete';
             />
           </div>
           <div class="large">
-            <label class="label" for="contact-message">Message (10 caractères au moins)</label>
+            <label class="label" for="contact-message">{{
+              'Message (10 caractères au moins)' | t
+            }}</label>
             <textarea
               id="contact-message"
               class="input"
@@ -69,10 +72,10 @@ import { PageEntete } from '../../shared/page-entete';
             ></textarea>
           </div>
           @if (erreur()) {
-            <p class="error large" role="alert">{{ erreur() }}</p>
+            <p class="error large" role="alert">{{ erreur() | t }}</p>
           }
           <button class="btn large" type="submit" [disabled]="envoi()">
-            {{ envoi() ? 'Envoi…' : 'Envoyer mon message' }}
+            {{ (envoi() ? 'Envoi…' : 'Envoyer mon message') | t }}
           </button>
         </form>
       }

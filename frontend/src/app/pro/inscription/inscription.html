@@ -2,7 +2,7 @@
   <a class="logo" routerLink="/"
     ><span class="logo-mark">D</span>Dourek <span class="badge primary">Pro</span></a
   >
-  <ol class="stepper" aria-label="Étapes">
+  <ol class="stepper" [attr.aria-label]="'Étapes' | t">
     @for (e of etapes; track e; let i = $index) {
       @if (i > 0) {
         <li class="trait" [class.fait]="i <= etape()" aria-hidden="true"></li>
@@ -19,22 +19,24 @@
           } @else {
             {{ i + 1 }}
           }</span
-        ><span class="lib">{{ e }}</span>
+        ><span class="lib">{{ e | t }}</span>
       </li>
     }
   </ol>
-  <span class="small muted compteur">Étape {{ etape() + 1 }} sur 5</span>
+  <span class="small muted compteur">{{ 'Étape {n} sur 5' | t: { n: etape() + 1 } }}</span>
 </header>
 
 <main id="contenu" tabindex="-1" class="etapes-wrap" [class.large]="etape() === 3">
-  <h1 class="sr-only">Créer mon espace professionnel</h1>
+  <h1 class="sr-only">{{ 'Créer mon espace professionnel' | t }}</h1>
   <div class="card principal">
     @switch (etape()) {
       @case (0) {
-        <h2>Votre compte gérant</h2>
-        <div class="small muted sous">Vous l’utiliserez pour vous connecter à votre espace.</div>
+        <h2>{{ 'Votre compte gérant' | t }}</h2>
+        <div class="small muted sous">
+          {{ 'Vous l’utiliserez pour vous connecter à votre espace.' | t }}
+        </div>
         <div class="field">
-          <label class="label" for="nom">Votre nom <span class="req">*</span></label
+          <label class="label" for="nom">{{ 'Votre nom' | t }} <span class="req">*</span></label
           ><input
             id="nom"
             class="input"
@@ -45,7 +47,7 @@
         </div>
         <div class="grid2">
           <div class="field">
-            <label class="label" for="em">E-mail <span class="req">*</span></label
+            <label class="label" for="em">{{ 'E-mail' | t }} <span class="req">*</span></label
             ><input
               id="em"
               class="input"
@@ -56,7 +58,7 @@
             />
           </div>
           <div class="field">
-            <label class="label" for="pw">Mot de passe <span class="req">*</span></label
+            <label class="label" for="pw">{{ 'Mot de passe' | t }} <span class="req">*</span></label
             ><input
               id="pw"
               class="input"
@@ -64,30 +66,30 @@
               [ngModel]="motDePasse()"
               (ngModelChange)="motDePasse.set($event)"
               autocomplete="new-password"
-              placeholder="6 caractères minimum"
+              [placeholder]="'6 caractères minimum' | t"
             />
           </div>
         </div>
       }
       @case (1) {
-        <h2>Votre établissement</h2>
+        <h2>{{ 'Votre établissement' | t }}</h2>
         <div class="small muted sous">
-          Ces informations apparaîtront dans la recherche des clients.
+          {{ 'Ces informations apparaîtront dans la recherche des clients.' | t }}
         </div>
         <div class="grid2">
           <div class="field">
-            <label class="label" for="ne">Nom de l’établissement <span class="req">*</span></label
+            <label class="label" for="ne"
+              >{{ 'Nom de l’établissement' | t }} <span class="req">*</span></label
             ><input
               id="ne"
               class="input"
               [ngModel]="nomEtab()"
               (ngModelChange)="nomEtab.set($event)"
-              placeholder="Salon Karim"
+              [placeholder]="'Salon Karim' | t"
             />
           </div>
           <div class="field">
-            <label class="label" for="tel">Téléphone</label
-            ><input
+            <label class="label" for="tel">{{ 'Téléphone' | t }}</label><input
               id="tel"
               class="input"
               type="tel"
@@ -98,8 +100,13 @@
           </div>
         </div>
         <div class="field">
-          <span class="label">Catégorie <span class="req">*</span></span>
-          <div class="row wrap" style="gap: 8px" role="radiogroup" aria-label="Catégorie">
+          <span class="label">{{ 'Catégorie' | t }} <span class="req">*</span></span>
+          <div
+            class="row wrap"
+            style="gap: 8px"
+            role="radiogroup"
+            [attr.aria-label]="'Catégorie' | t"
+          >
             @for (c of categories; track c.code) {
               <button
                 type="button"
@@ -109,41 +116,44 @@
                 [class.on]="categorie() === c.code"
                 (click)="categorie.set(c.code)"
               >
-                {{ c.libelle }}
+                {{ c.libelle | t }}
               </button>
             }
           </div>
           @if (categorie() === 'AUTRE') {
             <div class="autre">
-              <label class="label" for="cl">Votre type d’activité <span class="req">*</span></label>
+              <label class="label" for="cl"
+                >{{ 'Votre type d’activité' | t }} <span class="req">*</span></label
+              >
               <input
                 id="cl"
                 class="input"
                 maxlength="40"
                 [ngModel]="categorieLibre()"
                 (ngModelChange)="categorieLibre.set($event)"
-                placeholder="Ex. Pressing, Vétérinaire, Garage"
+                [placeholder]="'Ex. Pressing, Vétérinaire, Garage' | t"
               />
-              <div class="small muted">Il sera ajouté aux catégories de la recherche.</div>
+              <div class="small muted">
+                {{ 'Il sera ajouté aux catégories de la recherche.' | t }}
+              </div>
             </div>
           }
         </div>
         <div class="grid2">
           <div class="field">
-            <label class="label" for="ad">Adresse <span class="req">*</span></label>
+            <label class="label" for="ad">{{ 'Adresse' | t }} <span class="req">*</span></label>
             <div class="input-icon">
               <app-icon name="pin" /><input
                 id="ad"
                 class="input"
                 [ngModel]="adresse()"
                 (ngModelChange)="adresse.set($event)"
-                placeholder="Rue Mustapha Mohsen, Ariana"
+                [placeholder]="'Rue Mustapha Mohsen, Ariana' | t"
               />
             </div>
           </div>
           <div class="field">
-            <label class="label" for="qu">Quartier</label
-            ><input
+            <label class="label" for="qu">{{ 'Quartier' | t }}</label><input
               id="qu"
               class="input"
               [ngModel]="quartier()"
@@ -156,29 +166,29 @@
           <span class="small aide-carte" aria-live="polite">
             @switch (etatAdresse()) {
               @case ('recherche') {
-                Recherche de l’adresse…
+                {{ 'Recherche de l’adresse…' | t }}
               }
               @case ('ok') {
-                Adresse remplie. Vous pouvez la corriger.
+                {{ 'Adresse remplie. Vous pouvez la corriger.' | t }}
               }
               @case ('erreur') {
-                Adresse introuvable ici : saisissez-la à la main.
+                {{ 'Adresse introuvable ici : saisissez-la à la main.' | t }}
               }
               @default {
-                Cliquez sur la carte : l’adresse se remplit toute seule
+                {{ 'Cliquez sur la carte : l’adresse se remplit toute seule' | t }}
               }
             }
           </span>
         </div>
-        <span class="label">Horaires d’ouverture</span>
+        <span class="label">{{ 'Horaires d’ouverture' | t }}</span>
         <div class="col hours-list">
           <div class="hours">
-            <b>Lun – Sam</b>
+            <b>{{ 'Lun – Sam' | t }}</b>
             <select
               class="input"
               [ngModel]="ouverture()"
               (ngModelChange)="ouverture.set(+$event)"
-              aria-label="Ouverture"
+              [attr.aria-label]="'Ouverture' | t"
             >
               @for (h of heures; track h) {
                 <option [value]="h">{{ h }}:00</option>
@@ -188,7 +198,7 @@
               class="input"
               [ngModel]="fermeture()"
               (ngModelChange)="fermeture.set(+$event)"
-              aria-label="Fermeture"
+              [attr.aria-label]="'Fermeture' | t"
             >
               @for (h of heures; track h) {
                 <option [value]="h">{{ h }}:00</option>
@@ -197,8 +207,9 @@
             <span class="switch sm on" aria-hidden="true"></span>
           </div>
           <div class="hours">
-            <b>Dimanche</b
-            ><span class="small muted">{{ dimanche() ? 'Mêmes horaires' : 'Fermé' }}</span
+            <b>{{ 'Dimanche' | t }}</b><span class="small muted">{{
+              (dimanche() ? 'Mêmes horaires' : 'Fermé') | t
+            }}</span
             ><span></span>
             <button
               type="button"
@@ -206,20 +217,22 @@
               [class.on]="dimanche()"
               role="switch"
               [attr.aria-checked]="dimanche()"
-              aria-label="Ouvert le dimanche"
+              [attr.aria-label]="'Ouvert le dimanche' | t"
               (click)="dimanche.set(!dimanche())"
             ></button>
           </div>
         </div>
       }
       @case (2) {
-        <h2>Services et postes</h2>
+        <h2>{{ 'Services et postes' | t }}</h2>
         <div class="small muted sous">
-          La durée de chaque prestation sert à estimer l’attente au début.
+          {{ 'La durée de chaque prestation sert à estimer l’attente au début.' | t }}
         </div>
         <div class="col" style="gap: 10px">
           <div class="presta entete small muted">
-            <span>Prestation</span><span>Durée (min)</span><span>Prix (DT)</span><span></span>
+            <span>{{ 'Prestation' | t }}</span><span>{{ 'Durée (min)' | t }}</span
+            ><span>{{ 'Prix (DT)' | t }}</span
+            ><span></span>
           </div>
           @for (p of prestations(); track $index; let i = $index) {
             <div class="presta">
@@ -227,8 +240,8 @@
                 class="input"
                 [ngModel]="p.nom"
                 (ngModelChange)="modifierPrestation(i, { nom: $event })"
-                placeholder="Ex. Barbe"
-                [attr.aria-label]="'Nom de la prestation ' + (i + 1)"
+                [placeholder]="'Ex. Barbe' | t"
+                [attr.aria-label]="'Nom de la prestation {n}' | t: { n: i + 1 }"
               />
               <input
                 class="input"
@@ -237,7 +250,7 @@
                 max="240"
                 [ngModel]="p.dureeMinutes"
                 (ngModelChange)="modifierPrestation(i, { dureeMinutes: +$event })"
-                aria-label="Durée en minutes"
+                [attr.aria-label]="'Durée en minutes' | t"
               />
               <input
                 class="input"
@@ -245,14 +258,14 @@
                 min="0"
                 [ngModel]="p.prix"
                 (ngModelChange)="modifierPrestation(i, { prix: +$event })"
-                aria-label="Prix"
+                [attr.aria-label]="'Prix' | t"
               />
               <button
                 type="button"
                 class="btn ghost sm"
                 (click)="retirerPrestation(i)"
                 [disabled]="prestations().length === 1"
-                aria-label="Retirer"
+                [attr.aria-label]="'Retirer' | t"
               >
                 <app-icon name="trash" [size]="14" />
               </button>
@@ -264,27 +277,27 @@
             style="align-self: flex-start"
             (click)="ajouterPrestation()"
           >
-            + Ajouter une prestation
+            {{ '+ Ajouter une prestation' | t }}
           </button>
         </div>
         <div class="divider" style="margin: 20px 0"></div>
         <div class="row between wrap">
           <div>
-            <b>Postes ouverts</b>
-            <div class="small muted">Nombre de clients servis en même temps.</div>
+            <b>{{ 'Postes ouverts' | t }}</b>
+            <div class="small muted">{{ 'Nombre de clients servis en même temps.' | t }}</div>
           </div>
           <div class="pas">
             <button
               type="button"
               (click)="postes.set(Math.max(1, postes() - 1))"
-              aria-label="Moins"
+              [attr.aria-label]="'Moins' | t"
             >
               −</button
             ><b>{{ postes() }}</b
             ><button
               type="button"
               (click)="postes.set(Math.min(20, postes() + 1))"
-              aria-label="Plus"
+              [attr.aria-label]="'Plus' | t"
             >
               +
             </button>
@@ -292,46 +305,53 @@
         </div>
       }
       @case (3) {
-        <h2>Formulaire client</h2>
+        <h2>{{ 'Formulaire client' | t }}</h2>
         <div class="small muted sous">
-          Ce que vos clients remplissent avant de prendre un ticket. Décrivez-le à l’IA ou glissez
-          les champs dont vous avez besoin.
+          {{
+            'Ce que vos clients remplissent avant de prendre un ticket. Décrivez-le à l’IA ou glissez les champs dont vous avez besoin.'
+              | t
+          }}
         </div>
         <app-constructeur
           [(champs)]="champs"
           [nomEtablissement]="nomEtab()"
-          [activite]="libelleCategorie()"
+          [activite]="libelleCategorie() | t"
         />
       }
       @case (4) {
         <div class="fin">
           <div class="ok-rond"><app-icon name="check" [size]="34" /></div>
-          <h2>Votre file est prête !</h2>
+          <h2>{{ 'Votre file est prête !' | t }}</h2>
           <p class="muted">
-            {{ nomEtab() }} apparaît déjà dans la recherche. Les clients peuvent prendre un ticket à
-            distance.
+            {{
+              '{nom} apparaît déjà dans la recherche. Les clients peuvent prendre un ticket à distance.'
+                | t: { nom: nomEtab() }
+            }}
           </p>
           <button class="btn lg" (click)="terminer()">
-            Aller à mon tableau de bord <app-icon name="arrow" />
+            {{ 'Aller à mon tableau de bord' | t }} <app-icon name="arrow" />
           </button>
         </div>
       }
     }
     @if (erreur()) {
-      <p class="error" role="alert">{{ erreur() }}</p>
+      <p class="error" role="alert">{{ erreur() | t }}</p>
     }
     @if (etape() < 4) {
       <div class="row between nav">
         @if (etape() > 0) {
-          <button class="btn ghost" (click)="retour()"><app-icon name="back" />Retour</button>
+          <button class="btn ghost" (click)="retour()">
+            <app-icon name="back" />{{ 'Retour' | t }}
+          </button>
         } @else {
           <a class="btn ghost" routerLink="/pro/connexion"
-            ><app-icon name="back" />J’ai déjà un compte</a
+            ><app-icon name="back" />{{ 'J’ai déjà un compte' | t }}</a
           >
         }
         <button class="btn lg" (click)="suivant()" [disabled]="envoi()">
           {{
-            etape() === 3 ? 'Créer mon espace' : 'Continuer : ' + etapes[etape() + 1].toLowerCase()
+            (etape() === 3 ? 'Créer mon espace' : 'Continuer : {etape}')
+              | t: { etape: (etapes[etape() + 1] | t).toLowerCase() }
           }}
           <app-icon name="arrow" />
         </button>
@@ -342,24 +362,27 @@
   @if (etape() !== 3) {
     <div class="col" style="gap: 16px">
       <div class="card">
-        <div class="titre-col">Aperçu dans la recherche</div>
+        <div class="titre-col">{{ 'Aperçu dans la recherche' | t }}</div>
         <div class="thumb" style="height: 120px; margin-bottom: 12px">
           <app-icon [name]="icone()" [size]="40" />
         </div>
         <div class="row between">
-          <h3>{{ nomEtab() || 'Votre établissement' }}</h3>
-          <span class="badge ok">Ouvert</span>
+          <h3>{{ nomEtab() || ('Votre établissement' | t) }}</h3>
+          <span class="badge ok">{{ 'Ouvert' | t }}</span>
         </div>
         <div class="small muted" style="margin: 4px 0 12px">
-          {{ libelleCategorie() }} · {{ quartier() || 'Ariana' }} · ferme à {{ fermeture() }} h
+          {{ libelleCategorie() | t }} · {{ quartier() || 'Ariana' }} ·
+          {{ 'ferme à {h} h' | t: { h: fermeture() } }}
         </div>
-        <span class="btn block sm">Rejoindre la file</span>
+        <span class="btn block sm">{{ 'Rejoindre la file' | t }}</span>
       </div>
       <div class="card">
-        <h3 style="margin-bottom: 10px">Et ensuite ?</h3>
+        <h3 style="margin-bottom: 10px">{{ 'Et ensuite ?' | t }}</h3>
         <div class="small" style="line-height: 1.8">
-          À la fin de l’étape 5, votre file est prête et vous arrivez sur
-          <b>votre tableau de bord</b>. Vous pourrez modifier le formulaire à tout moment.
+          {{ 'À la fin de l’étape 5, votre file est prête et vous arrivez sur' | t }}
+          <b>{{ 'votre tableau de bord' | t }}</b>{{
+            '. Vous pourrez modifier le formulaire à tout moment.' | t
+          }}
         </div>
       </div>
     </div>
