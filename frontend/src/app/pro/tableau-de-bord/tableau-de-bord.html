@@ -1,24 +1,25 @@
 <div class="topbar">
   <div>
-    <h1 class="titre-page">Tableau de bord</h1>
+    <h1 class="titre-page">{{ 'Tableau de bord' | t }}</h1>
     <div class="small muted">
-      {{ auth.session()?.etablissementNom }} · aujourd’hui, {{ aujourdhui | date: 'EEEE d MMMM' }}
+      {{ auth.session()?.etablissementNom }} ·
+      {{ 'aujourd’hui, {date}' | t: { date: (aujourdhui | date: 'EEEE d MMMM') } }}
     </div>
   </div>
   @if (etat(); as e) {
     <span class="badge" [class.ok]="e.fileOuverte" [class.danger]="!e.fileOuverte"
       ><span class="dot" [class.live]="e.fileOuverte"></span
-      >{{ e.fileOuverte ? 'File ouverte' : 'File en pause' }}</span
+      >{{ (e.fileOuverte ? 'File ouverte' : 'File en pause') | t }}</span
     >
   }
   <div class="row wrap actions">
     <button class="btn ghost sm" (click)="pause()">
       <app-icon [name]="etat()?.fileOuverte === false ? 'play' : 'pause'" [size]="14" />{{
-        etat()?.fileOuverte === false ? 'Rouvrir la file' : 'Mettre en pause'
+        (etat()?.fileOuverte === false ? 'Rouvrir la file' : 'Mettre en pause') | t
       }}
     </button>
     <a class="btn sm" routerLink="/pro/employe"
-      ><app-icon name="monitor" [size]="14" />Ouvrir l’écran employé</a
+      ><app-icon name="monitor" [size]="14" />{{ 'Ouvrir l’écran employé' | t }}</a
     >
     <span class="avatar" aria-hidden="true">{{ auth.session()?.nom?.[0] }}</span>
   </div>
@@ -26,30 +27,32 @@
 
 <div class="main">
   @if (erreur(); as err) {
-    <p class="card error" role="alert">{{ err }}</p>
+    <p class="card error" role="alert">{{ err | t }}</p>
   }
   @if (stats(); as s) {
     <div class="kpis">
       <div class="card kpi">
-        <div class="t">Clients servis</div>
+        <div class="t">{{ 'Clients servis' | t }}</div>
         <div class="v">{{ s.servis }}</div>
-        <div class="small muted">depuis l’ouverture</div>
+        <div class="small muted">{{ 'depuis l’ouverture' | t }}</div>
       </div>
       <div class="card kpi">
-        <div class="t">En attente maintenant</div>
+        <div class="t">{{ 'En attente maintenant' | t }}</div>
         <div class="v">{{ etat()?.enAttente?.length ?? s.enAttente }}</div>
-        <div class="small muted">{{ etat()?.postesOuverts }} poste(s) ouvert(s)</div>
+        <div class="small muted">
+          {{ '{n} poste(s) ouvert(s)' | t: { n: etat()?.postesOuverts ?? 0 } }}
+        </div>
       </div>
       <div class="card kpi">
-        <div class="t">Attente moyenne</div>
-        <div class="v">{{ s.attenteMoyenneMinutes }} min</div>
-        <div class="small muted">entre le ticket et l’appel</div>
+        <div class="t">{{ 'Attente moyenne' | t }}</div>
+        <div class="v">{{ '{n} min' | t: { n: s.attenteMoyenneMinutes } }}</div>
+        <div class="small muted">{{ 'entre le ticket et l’appel' | t }}</div>
       </div>
       <div class="card kpi">
-        <div class="t">Taux d’absence</div>
+        <div class="t">{{ 'Taux d’absence' | t }}</div>
         <div class="v">{{ s.tauxAbsence }} %</div>
         <div class="trend" [class.mauvais]="s.tauxAbsence >= 10">
-          Objectif &lt; 10 % {{ s.tauxAbsence < 10 ? '✓' : '' }}
+          {{ 'Objectif < 10 %' | t }} {{ s.tauxAbsence < 10 ? '✓' : '' }}
         </div>
       </div>
     </div>
@@ -57,17 +60,17 @@
     <div class="grid2">
       <div class="card">
         <div class="row between" style="margin-bottom: 8px">
-          <h2 class="titre-carte">Affluence par heure</h2>
-          <span class="chip on">Aujourd’hui</span>
+          <h2 class="titre-carte">{{ 'Affluence par heure' | t }}</h2>
+          <span class="chip on">{{ 'Aujourd’hui' | t }}</span>
         </div>
-        <div class="bars" role="img" [attr.aria-label]="'Tickets pris par heure aujourd’hui'">
+        <div class="bars" role="img" [attr.aria-label]="'Tickets pris par heure aujourd’hui' | t">
           @for (a of s.affluence; track a.heure) {
             <div
               class="bar"
               [class.now]="a.heure === heureActuelle"
               [class.futur]="a.heure > heureActuelle"
               [style.height.%]="a.heure > heureActuelle ? 6 : 6 + (a.nombre / maxAffluence()) * 94"
-              [attr.title]="a.heure + ' h : ' + a.nombre + ' tickets'"
+              [attr.title]="'{h} h : {n} tickets' | t: { h: a.heure, n: a.nombre }"
             >
               @if (a.nombre > 0 && a.heure <= heureActuelle) {
                 <span>{{ a.nombre }}</span>
@@ -77,56 +80,62 @@
         </div>
         <div class="hours">
           @for (a of s.affluence; track a.heure) {
-            <span>{{ a.heure }}h</span>
+            <span>{{ '{h}h' | t: { h: a.heure } }}</span>
           }
         </div>
         <div class="small muted" style="margin-top: 10px">
-          Tickets pris par heure. La barre orange est l’heure en cours.
+          {{ 'Tickets pris par heure. La barre orange est l’heure en cours.' | t }}
         </div>
       </div>
 
       <div class="card">
-        <h2 class="titre-carte" style="margin-bottom: 6px">Postes</h2>
+        <h2 class="titre-carte" style="margin-bottom: 6px">{{ 'Postes' | t }}</h2>
         @for (p of s.postes; track p.poste) {
           <div class="desk">
             <span class="avatar">{{ p.employe[0] }}</span>
             <div>
-              <b>{{ p.poste }} · {{ p.employe }}</b>
+              <b>{{ poste(p.poste) }} · {{ p.employe }}</b>
               <div class="small muted">
                 {{
-                  p.ticket
-                    ? 'Sert ' + p.ticket + ' · ' + p.prestation + ' · ' + p.depuisMinutes + ' min'
-                    : 'Aucun client en cours'
+                  (p.ticket ? 'Sert {ticket} · {prestation} · {n} min' : 'Aucun client en cours')
+                    | t
+                      : {
+                          ticket: p.ticket ?? '',
+                          prestation: p.prestation | t,
+                          n: p.depuisMinutes,
+                        }
                 }}
               </div>
             </div>
-            <span class="badge" [class.ok]="p.ticket">{{ p.ticket ? 'Actif' : 'Libre' }}</span>
+            <span class="badge" [class.ok]="p.ticket">{{
+              (p.ticket ? 'Actif' : 'Libre') | t
+            }}</span>
           </div>
         }
         <div class="small muted" style="margin-top: 12px">
-          Les employés se connectent avec leur compte et ouvrent l’écran de leur poste.
+          {{ 'Les employés se connectent avec leur compte et ouvrent l’écran de leur poste.' | t }}
         </div>
       </div>
     </div>
 
     <div class="card table-card">
       <div class="row between head">
-        <h2 class="titre-carte">File en direct</h2>
+        <h2 class="titre-carte">{{ 'File en direct' | t }}</h2>
         <a class="btn ghost sm" routerLink="/pro/employe"
-          ><app-icon name="plus" [size]="14" />Ajouter un client sur place</a
+          ><app-icon name="plus" [size]="14" />{{ 'Ajouter un client sur place' | t }}</a
         >
       </div>
       <div class="table-wrap">
-        <div class="defile" tabindex="0" role="region" aria-label="File en direct">
+        <div class="defile" tabindex="0" role="region" [attr.aria-label]="'File en direct' | t">
           <table>
             <thead>
               <tr>
-                <th>Ticket</th>
-                <th>Client</th>
-                <th>Prestation</th>
-                <th>Arrivée</th>
-                <th>Attente</th>
-                <th>Statut</th>
+                <th>{{ 'Ticket' | t }}</th>
+                <th>{{ 'Client' | t }}</th>
+                <th>{{ 'Prestation' | t }}</th>
+                <th>{{ 'Arrivée' | t }}</th>
+                <th>{{ 'Attente' | t }}</th>
+                <th>{{ 'Statut' | t }}</th>
               </tr>
             </thead>
             <tbody>
@@ -138,19 +147,21 @@
                   <td>
                     {{ t.nomClient }}
                     @if (t.surPlace) {
-                      <span class="small muted"> · sur place</span>
+                      <span class="small muted"> {{ '· sur place' | t }}</span>
                     }
                   </td>
-                  <td>{{ t.prestation }}</td>
+                  <td>{{ t.prestation | t }}</td>
                   <td>{{ heure(t.creeLe) }}</td>
                   <td>{{ attente(t) }}</td>
                   <td>
-                    <span class="badge" [class]="statut(t, i).cls">{{ statut(t, i).texte }}</span>
+                    <span class="badge" [class]="statut(t, i).cls">{{
+                      statut(t, i).texte | t
+                    }}</span>
                   </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="6" class="muted">Aucun ticket pour l’instant.</td>
+                  <td colspan="6" class="muted">{{ 'Aucun ticket pour l’instant.' | t }}</td>
                 </tr>
               }
             </tbody>

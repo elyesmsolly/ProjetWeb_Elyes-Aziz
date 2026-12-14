@@ -13,7 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { EMPTY, Subscription, catchError, switchMap } from 'rxjs';
 import { ApiService, messageErreur } from '../../core/api.service';
 import { DernierTicket } from '../../core/dernier-ticket';
-import { heure } from '../../core/format';
+import { heure, poste } from '../../core/format';
 import { TicketVue } from '../../core/models';
 import { PositionService } from '../../core/position.service';
 import { TempsReelService } from '../../core/temps-reel.service';
@@ -21,6 +21,7 @@ import { ToastService } from '../../core/toast.service';
 import { AvisTicket } from '../../shared/avis-ticket';
 import { Carte } from '../../shared/carte';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 const SEUIL_ALERTE_MIN = 15;
 const enCours = (t: TicketVue) => t.statut === 'EN_ATTENTE' || t.statut === 'APPELE';
@@ -28,7 +29,7 @@ const enCours = (t: TicketVue) => t.statut === 'EN_ATTENTE' || t.statut === 'APP
 @Component({
   selector: 'app-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvisTicket, RouterLink, Icon, Carte],
+  imports: [AvisTicket, RouterLink, Icon, Carte, TraductionPipe],
   templateUrl: './ticket.html',
   styleUrl: './ticket.css',
 })
@@ -55,6 +56,7 @@ export class Ticket {
   protected readonly flash = signal(false);
 
   protected readonly heure = heure;
+  protected readonly poste = poste;
   protected readonly actifs = computed(() => (this.historique() ?? []).filter(enCours));
   protected readonly anciens = computed(() => (this.historique() ?? []).filter((x) => !enCours(x)));
   protected readonly bientot = computed(() => {

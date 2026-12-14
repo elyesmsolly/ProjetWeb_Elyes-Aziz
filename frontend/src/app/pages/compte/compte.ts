@@ -4,12 +4,13 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiService, messageErreur } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** Connexion et création du compte client (mode choisi par la route). */
 @Component({
   selector: 'app-compte',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon],
+  imports: [FormsModule, RouterLink, Icon, TraductionPipe],
   templateUrl: './compte.html',
   styleUrl: './compte.css',
 })

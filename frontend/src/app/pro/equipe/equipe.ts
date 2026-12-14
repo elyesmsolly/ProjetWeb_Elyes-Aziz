@@ -3,14 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { GestionApi } from '../../core/gestion-api.service';
 import { BoutonConfirmer } from '../../shared/bouton-confirmer';
 import { creerEcran } from '../../core/ecran';
+import { poste } from '../../core/format';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { EtatChargement } from '../../shared/etat-chargement';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** « Postes & employés » du tableau de bord. */
 @Component({
   selector: 'app-equipe',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, BoutonConfirmer, EnteteEcran, EtatChargement],
+  imports: [FormsModule, BoutonConfirmer, EnteteEcran, EtatChargement, TraductionPipe],
   template: `
     <app-entete-ecran
       titre="Postes & employés"
@@ -20,7 +22,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
       @if (ecran.donnees(); as e) {
         <form class="card ligne-form" (ngSubmit)="changerPostes()">
           <div>
-            <label class="label" for="nb-postes">Postes ouverts en même temps</label>
+            <label class="label" for="nb-postes">{{ 'Postes ouverts en même temps' | t }}</label>
             <input
               id="nb-postes"
               class="input"
@@ -36,7 +38,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             type="submit"
             [disabled]="ecran.occupe() || postes() === e.postesOuverts"
           >
-            Enregistrer
+            {{ 'Enregistrer' | t }}
           </button>
         </form>
         <ul class="card lignes">
@@ -47,12 +49,14 @@ import { EtatChargement } from '../../shared/etat-chargement';
                 <b>{{ m.nom }}</b>
                 <div class="small muted">{{ m.email }}</div>
               </div>
-              <span class="badge">{{ m.poste }}</span>
-              <span class="badge primary">{{ m.role === 'GERANT' ? 'Gérant' : 'Employé' }}</span>
+              <span class="badge">{{ libellePoste(m.poste) }}</span>
+              <span class="badge primary">{{
+                (m.role === 'GERANT' ? 'Gérant' : 'Employé') | t
+              }}</span>
               @if (m.role === 'EMPLOYE') {
                 <app-bouton-confirmer
                   libelle="Retirer"
-                  [description]="'Retirer ' + m.nom"
+                  [description]="'Retirer {nom}' | t: { nom: m.nom }"
                   [desactive]="ecran.occupe()"
                   (confirme)="retirer(m.id)"
                 />
@@ -61,9 +65,9 @@ import { EtatChargement } from '../../shared/etat-chargement';
           }
         </ul>
         <form class="card formulaire" (ngSubmit)="ajouter()">
-          <h2 class="titre-carte large">Ajouter un employé</h2>
+          <h2 class="titre-carte large">{{ 'Ajouter un employé' | t }}</h2>
           <div>
-            <label class="label" for="employe-nom">Prénom ou nom</label>
+            <label class="label" for="employe-nom">{{ 'Prénom ou nom' | t }}</label>
             <input
               id="employe-nom"
               class="input"
@@ -74,18 +78,18 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div>
-            <label class="label" for="employe-poste">Poste</label>
+            <label class="label" for="employe-poste">{{ 'Poste' | t }}</label>
             <input
               id="employe-poste"
               class="input"
               name="poste"
               maxlength="30"
-              placeholder="Poste 3"
+              [placeholder]="'Poste 3' | t"
               [(ngModel)]="poste"
             />
           </div>
           <div>
-            <label class="label" for="employe-email">E-mail de connexion</label>
+            <label class="label" for="employe-email">{{ 'E-mail de connexion' | t }}</label>
             <input
               id="employe-email"
               class="input"
@@ -97,7 +101,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div>
-            <label class="label" for="employe-mdp">Mot de passe provisoire</label>
+            <label class="label" for="employe-mdp">{{ 'Mot de passe provisoire' | t }}</label>
             <input
               id="employe-mdp"
               class="input"
@@ -120,7 +124,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
               motDePasse().length < 6
             "
           >
-            Ajouter l’employé
+            {{ 'Ajouter l’employé' | t }}
           </button>
         </form>
       } @else {
@@ -134,6 +138,7 @@ export class Equipe {
   protected readonly postes = signal(1);
   protected readonly nom = signal('');
   protected readonly poste = signal('');
+  protected readonly libellePoste = poste;
   protected readonly email = signal('');
   protected readonly motDePasse = signal('');
   protected readonly ecran = creerEcran(

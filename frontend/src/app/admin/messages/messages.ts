@@ -5,12 +5,13 @@ import { BoutonConfirmer } from '../../shared/bouton-confirmer';
 import { creerEcran } from '../../core/ecran';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { EtatChargement } from '../../shared/etat-chargement';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** Administration : Messages. */
 @Component({
   selector: 'app-admin-messages',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EnteteEcran, EtatChargement, BoutonConfirmer, DatePipe],
+  imports: [EnteteEcran, EtatChargement, BoutonConfirmer, DatePipe, TraductionPipe],
   template: `
     <app-entete-ecran titre="Messages" sousTitre="Reçus depuis la page Contact" />
     <div class="gestion">
@@ -31,7 +32,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
               />
             </li>
           } @empty {
-            <li class="muted">Aucun message.</li>
+            <li class="muted">{{ 'Aucun message.' | t }}</li>
           }
         </ul>
       } @else {

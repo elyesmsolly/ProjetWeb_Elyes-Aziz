@@ -6,19 +6,22 @@ import { ToastService } from '../../core/toast.service';
 import { Constructeur, nouveauChamp } from '../../shared/constructeur';
 import { Icon } from '../../shared/icon';
 import { FormulaireService } from '../../shared/modeles';
+import { TraductionPipe, t } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-constructeur-formulaire',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Constructeur, Icon],
+  imports: [Constructeur, Icon, TraductionPipe],
   template: ` <div class="topbar">
       <div>
-        <h1 class="titre-page">Formulaire client</h1>
-        <div class="small muted">Ce que vos clients remplissent avant de prendre un ticket</div>
+        <h1 class="titre-page">{{ 'Formulaire client' | t }}</h1>
+        <div class="small muted">
+          {{ 'Ce que vos clients remplissent avant de prendre un ticket' | t }}
+        </div>
       </div>
-      <span class="badge primary">Version {{ version() }} · publiée</span>
+      <span class="badge primary">{{ 'Version {v} · publiée' | t: { v: version() } }}</span>
       @if (modifie()) {
-        <span class="badge accent">Modifications non publiées</span>
+        <span class="badge accent">{{ 'Modifications non publiées' | t }}</span>
       }
       <div class="row wrap actions">
         <div class="modeles">
@@ -27,21 +30,21 @@ import { FormulaireService } from '../../shared/modeles';
             (click)="menuModeles.set(!menuModeles())"
             [attr.aria-expanded]="menuModeles()"
           >
-            <app-icon name="copy" [size]="14" />Partir d’un modèle
+            <app-icon name="copy" [size]="14" />{{ 'Partir d’un modèle' | t }}
           </button>
           @if (menuModeles()) {
             <div class="card menu" role="menu">
               @for (m of modeles.liste; track m.nom) {
-                <button role="menuitem" (click)="appliquer(m.champs)">{{ m.nom }}</button>
+                <button role="menuitem" (click)="appliquer(m.champs)">{{ m.nom | t }}</button>
               }
             </div>
           }
         </div>
         <a class="btn ghost sm" [href]="'/etablissements/' + auth.session()?.slug" target="_blank"
-          ><app-icon name="eye" [size]="14" />Voir ma page</a
+          ><app-icon name="eye" [size]="14" />{{ 'Voir ma page' | t }}</a
         >
         <button class="btn sm" (click)="publier()" [disabled]="!modifie() || envoi()">
-          Publier la version {{ version() + 1 }}
+          {{ 'Publier la version {n}' | t: { n: version() + 1 } }}
         </button>
       </div>
     </div>
@@ -54,12 +57,14 @@ import { FormulaireService } from '../../shared/modeles';
           [adresse]="'localhost:4200/etablissements/' + auth.session()?.slug"
         />
         <div class="card small info">
-          <b>Bon à savoir :</b> les clients déjà dans la file gardent la version qu’ils ont remplie
-          (v{{ version() }}). Les nouveaux tickets utiliseront la v{{ version() + 1 }} après
-          publication.
+          <b>{{ 'Bon à savoir :' | t }}</b>
+          {{
+            'les clients déjà dans la file gardent la version qu’ils ont remplie (v{v}). Les nouveaux tickets utiliseront la v{n} après publication.'
+              | t: { v: version(), n: version() + 1 }
+          }}
         </div>
       } @else if (erreur()) {
-        <p class="card error" role="alert">{{ erreur() }}</p>
+        <p class="card error" role="alert">{{ erreur() | t }}</p>
       } @else {
         <div class="skeleton" style="height:420px"></div>
       }
@@ -79,7 +84,7 @@ import { FormulaireService } from '../../shared/modeles';
       font-size: 20px;
     }
     .actions {
-      margin-left: auto;
+      margin-inline-start: auto;
       gap: 8px;
     }
     .modeles {
@@ -88,7 +93,7 @@ import { FormulaireService } from '../../shared/modeles';
     .menu {
       position: absolute;
       top: 42px;
-      left: 0;
+      inset-inline-start: 0;
       z-index: 50;
       padding: 6px;
       min-width: 220px;
@@ -98,7 +103,7 @@ import { FormulaireService } from '../../shared/modeles';
       transform-origin: top left;
     }
     .menu button {
-      text-align: left;
+      text-align: start;
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 14px;
@@ -179,7 +184,9 @@ export class ConstructeurFormulaire {
         this.champs.set(f.champs);
         this.publies.set(JSON.stringify(f.champs));
         this.envoi.set(false);
-        this.toast.afficher(`Version ${f.version} publiée. Les nouveaux tickets l’utilisent déjà.`);
+        this.toast.afficher(
+          t('Version {v} publiée. Les nouveaux tickets l’utilisent déjà.', { v: f.version }),
+        );
       },
       error: (e) => {
         this.envoi.set(false);

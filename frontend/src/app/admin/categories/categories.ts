@@ -4,12 +4,13 @@ import { AdminApi } from '../../core/admin-api.service';
 import { creerEcran } from '../../core/ecran';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { EtatChargement } from '../../shared/etat-chargement';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** Administration : Catégories. */
 @Component({
   selector: 'app-admin-categories',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EnteteEcran, EtatChargement, FormsModule],
+  imports: [EnteteEcran, EtatChargement, FormsModule, TraductionPipe],
   template: `
     <app-entete-ecran
       titre="Catégories"
@@ -23,9 +24,9 @@ import { EtatChargement } from '../../shared/etat-chargement';
               @if (c.libre && edition() === c.libelle) {
                 <form class="ligne-form grow" (ngSubmit)="renommer(c.libelle)">
                   <div>
-                    <label class="label" for="nouveau-nom"
-                      >Nouveau nom de « {{ c.libelle }} »</label
-                    >
+                    <label class="label" for="nouveau-nom">{{
+                      'Nouveau nom de « {nom} »' | t: { nom: c.libelle }
+                    }}</label>
                     <input
                       id="nouveau-nom"
                       class="input"
@@ -39,34 +40,36 @@ import { EtatChargement } from '../../shared/etat-chargement';
                     type="submit"
                     [disabled]="ecran.occupe() || !nouveau().trim()"
                   >
-                    Enregistrer
+                    {{ 'Enregistrer' | t }}
                   </button>
                   <button class="btn ghost sm" type="button" (click)="edition.set(null)">
-                    Annuler
+                    {{ 'Annuler' | t }}
                   </button>
                 </form>
               } @else {
                 <div class="grow">
-                  <b>{{ c.libelle }}</b>
+                  <b>{{ c.libelle | t }}</b>
                   <div class="small muted">
-                    {{ c.libre ? 'Créée par un gérant' : 'Catégorie fixe de la plateforme' }}
+                    {{ (c.libre ? 'Créée par un gérant' : 'Catégorie fixe de la plateforme') | t }}
                   </div>
                 </div>
-                <span class="badge">{{ c.nombre }} établissement{{ c.nombre > 1 ? 's' : '' }}</span>
+                <span class="badge">{{
+                  (c.nombre > 1 ? '{n} établissements' : '{n} établissement') | t: { n: c.nombre }
+                }}</span>
                 @if (c.libre) {
                   <button
                     class="btn ghost sm"
                     type="button"
-                    [attr.aria-label]="'Renommer ' + c.libelle"
+                    [attr.aria-label]="'Renommer {nom}' | t: { nom: c.libelle }"
                     (click)="edition.set(c.libelle); nouveau.set(c.libelle)"
                   >
-                    Renommer
+                    {{ 'Renommer' | t }}
                   </button>
                 }
               }
             </li>
           } @empty {
-            <li class="muted">Aucune catégorie.</li>
+            <li class="muted">{{ 'Aucune catégorie.' | t }}</li>
           }
         </ul>
       } @else {

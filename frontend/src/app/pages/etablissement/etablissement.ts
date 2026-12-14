@@ -15,7 +15,7 @@ import { EMPTY, Subscription, catchError, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { ApiService, messageErreur } from '../../core/api.service';
 import { DernierTicket } from '../../core/dernier-ticket';
-import { distance, heure, icone, note, prix } from '../../core/format';
+import { distance, heure, horaire, icone, note, prix } from '../../core/format';
 import { EtablissementDetail } from '../../core/models';
 import { PositionService } from '../../core/position.service';
 import { TempsReelService } from '../../core/temps-reel.service';
@@ -24,11 +24,12 @@ import { AvisListe } from '../../shared/avis-liste';
 import { Carte } from '../../shared/carte';
 import { Champ } from '../../shared/champ';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe, t } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-etablissement',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvisListe, RouterLink, FormsModule, Icon, Champ, Carte],
+  imports: [AvisListe, RouterLink, FormsModule, Icon, Champ, Carte, TraductionPipe],
   templateUrl: './etablissement.html',
   styleUrl: './etablissement.css',
 })
@@ -61,7 +62,9 @@ export class Etablissement {
     const d = this.detail();
     return d ? heure(new Date(Date.now() + d.resume.attenteMinutes * 60000)) : '—';
   });
-  protected readonly horaires = computed(() => (this.detail()?.horaires ?? '').split('\n'));
+  protected readonly horaires = computed(() =>
+    (this.detail()?.horaires ?? '').split('\n').map(horaire),
+  );
   protected readonly reperes = computed(() => {
     const r = this.detail()?.resume;
     return r ? [{ id: r.id, lat: r.latitude, lng: r.longitude, texte: r.nom }] : [];
@@ -109,15 +112,15 @@ export class Etablissement {
       return c.obligatoire && (c.type === 'CASE' ? v !== true : String(v ?? '').trim() === '');
     });
     if (manquant) {
-      this.erreurForm.set(`Le champ « ${manquant.label} » est obligatoire.`);
+      this.erreurForm.set(t('Le champ « {nom} » est obligatoire.', { nom: t(manquant.label) }));
       return;
     }
     this.envoi.set(true);
     this.api.prendreTicket(this.slug(), p, this.reponses(), this.prioritaire()).subscribe({
-      next: (t) => {
-        this.dernier.garder(t.code);
-        this.toast.afficher(`Ticket ${t.numero} pris. Vous êtes dans la file.`);
-        this.router.navigate(['/ticket', t.code]);
+      next: (ticket) => {
+        this.dernier.garder(ticket.code);
+        this.toast.afficher(t('Ticket {n} pris. Vous êtes dans la file.', { n: ticket.numero }));
+        this.router.navigate(['/ticket', ticket.code]);
       },
       error: (e) => {
         this.erreurForm.set(messageErreur(e));

@@ -6,17 +6,18 @@ import { CompteApi } from '../core/compte-api.service';
 import { Avis } from '../core/gestion.models';
 import { ToastService } from '../core/toast.service';
 import { Etoiles } from './etoiles';
+import { TraductionPipe } from '../core/i18n/i18n';
 
 /** Avis publics d'un établissement, avec signalement à l'administration. */
 @Component({
   selector: 'app-avis-liste',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, Etoiles],
+  imports: [DatePipe, Etoiles, TraductionPipe],
   template: `
     <section class="card">
-      <h2 class="titre-carte">Avis des clients</h2>
+      <h2 class="titre-carte">{{ 'Avis des clients' | t }}</h2>
       @if (erreur()) {
-        <p class="error" role="alert">{{ erreur() }}</p>
+        <p class="error" role="alert">{{ erreur() | t }}</p>
       } @else {
         @for (a of liste() ?? []; track a.id) {
           <article>
@@ -29,17 +30,19 @@ import { Etoiles } from './etoiles';
             <div class="row between wrap small muted">
               <span>{{ a.creeLe | date: 'd MMMM y' }}</span>
               @if (signales().has(a.id) || a.signale) {
-                <span>Signalé</span>
+                <span>{{ 'Signalé' | t }}</span>
               } @else if (auth.connecte()) {
                 <button type="button" class="btn link small" (click)="signaler(a.id)">
-                  Signaler cet avis
+                  {{ 'Signaler cet avis' | t }}
                 </button>
               }
             </div>
           </article>
         } @empty {
           <p class="small muted">
-            {{ liste() ? 'Aucun avis écrit sur Dourek pour le moment.' : 'Chargement des avis…' }}
+            {{
+              (liste() ? 'Aucun avis écrit sur Dourek pour le moment.' : 'Chargement des avis…') | t
+            }}
           </p>
         }
       }

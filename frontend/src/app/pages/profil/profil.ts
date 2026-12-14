@@ -6,12 +6,13 @@ import { creerEcran } from '../../core/ecran';
 import { Profil as DonneesProfil } from '../../core/gestion.models';
 import { EtatChargement } from '../../shared/etat-chargement';
 import { PageEntete } from '../../shared/page-entete';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** « Mon profil » du sitemap. */
 @Component({
   selector: 'app-profil',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, EtatChargement, PageEntete],
+  imports: [FormsModule, EtatChargement, PageEntete, TraductionPipe],
   template: `
     <div class="container page-enter texte">
       <app-page-entete
@@ -21,11 +22,11 @@ import { PageEntete } from '../../shared/page-entete';
       @if (ecran.donnees(); as p) {
         <form class="card formulaire" (ngSubmit)="enregistrer()">
           <div class="large">
-            <span class="label">E-mail de connexion</span>
+            <span class="label">{{ 'E-mail de connexion' | t }}</span>
             <p class="muted">{{ p.email }}</p>
           </div>
           <div>
-            <label class="label" for="profil-nom">Nom et prénom</label>
+            <label class="label" for="profil-nom">{{ 'Nom et prénom' | t }}</label>
             <input
               id="profil-nom"
               class="input"
@@ -36,7 +37,7 @@ import { PageEntete } from '../../shared/page-entete';
             />
           </div>
           <div>
-            <label class="label" for="profil-tel">Téléphone</label>
+            <label class="label" for="profil-tel">{{ 'Téléphone' | t }}</label>
             <input
               id="profil-tel"
               class="input"
@@ -47,9 +48,9 @@ import { PageEntete } from '../../shared/page-entete';
               [(ngModel)]="telephone"
             />
           </div>
-          <h2 class="titre-carte large">Changer de mot de passe (facultatif)</h2>
+          <h2 class="titre-carte large">{{ 'Changer de mot de passe (facultatif)' | t }}</h2>
           <div>
-            <label class="label" for="profil-actuel">Mot de passe actuel</label>
+            <label class="label" for="profil-actuel">{{ 'Mot de passe actuel' | t }}</label>
             <input
               id="profil-actuel"
               class="input"
@@ -60,7 +61,7 @@ import { PageEntete } from '../../shared/page-entete';
             />
           </div>
           <div>
-            <label class="label" for="profil-nouveau">Nouveau mot de passe</label>
+            <label class="label" for="profil-nouveau">{{ 'Nouveau mot de passe' | t }}</label>
             <input
               id="profil-nouveau"
               class="input"
@@ -82,7 +83,7 @@ import { PageEntete } from '../../shared/page-entete';
               (nouveau() && (nouveau().length < 6 || !actuel()))
             "
           >
-            {{ ecran.occupe() ? 'Enregistrement…' : 'Enregistrer' }}
+            {{ (ecran.occupe() ? 'Enregistrement…' : 'Enregistrer') | t }}
           </button>
         </form>
       } @else {

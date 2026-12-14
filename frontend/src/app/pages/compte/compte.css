@@ -44,11 +44,11 @@ h1 {
   position: relative;
 }
 .mdp .input {
-  padding-right: 48px;
+  padding-inline-end: 48px;
 }
 .oeil {
   position: absolute;
-  right: 4px;
+  inset-inline-end: 4px;
   top: 4px;
   width: 36px;
   height: 36px;

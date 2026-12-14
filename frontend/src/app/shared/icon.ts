@@ -59,6 +59,8 @@ const ICONES: Record<string, string> = {
 @Component({
   selector: 'app-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Les flèches indiquent un sens de lecture : elles sont retournées en arabe (droite à gauche).
+  host: { '[class.sens]': 'sens()' },
   template: `<svg
     [attr.width]="size()"
     [attr.height]="size()"
@@ -83,6 +85,7 @@ export class Icon {
   readonly name = input.required<string>();
   readonly size = input(18);
   private sanitizer = inject(DomSanitizer);
+  protected readonly sens = computed(() => ['arrow', 'back', 'logout'].includes(this.name()));
   protected readonly svg = computed(() =>
     this.sanitizer.bypassSecurityTrustHtml(ICONES[this.name()] ?? ''),
   );

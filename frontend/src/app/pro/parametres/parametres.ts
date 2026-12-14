@@ -6,12 +6,13 @@ import { Parametres as Fiche } from '../../core/gestion.models';
 import { creerEcran } from '../../core/ecran';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { EtatChargement } from '../../shared/etat-chargement';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** « Paramètres » de l'établissement. */
 @Component({
   selector: 'app-parametres',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, EnteteEcran, EtatChargement],
+  imports: [FormsModule, EnteteEcran, EtatChargement, TraductionPipe],
   template: `
     <app-entete-ecran
       titre="Paramètres"
@@ -21,7 +22,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
       @if (fiche(); as f) {
         <form class="card formulaire" (ngSubmit)="enregistrer()">
           <div>
-            <label class="label" for="param-nom">Nom de l’établissement</label>
+            <label class="label" for="param-nom">{{ 'Nom de l’établissement' | t }}</label>
             <input
               id="param-nom"
               class="input"
@@ -32,7 +33,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div>
-            <label class="label" for="param-tel">Téléphone</label>
+            <label class="label" for="param-tel">{{ 'Téléphone' | t }}</label>
             <input
               id="param-tel"
               class="input"
@@ -44,7 +45,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div>
-            <label class="label" for="param-adresse">Adresse</label>
+            <label class="label" for="param-adresse">{{ 'Adresse' | t }}</label>
             <input
               id="param-adresse"
               class="input"
@@ -55,7 +56,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div>
-            <label class="label" for="param-quartier">Quartier</label>
+            <label class="label" for="param-quartier">{{ 'Quartier' | t }}</label>
             <input
               id="param-quartier"
               class="input"
@@ -66,7 +67,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div>
-            <label class="label" for="param-ouverture">Heure d’ouverture</label>
+            <label class="label" for="param-ouverture">{{ 'Heure d’ouverture' | t }}</label>
             <input
               id="param-ouverture"
               class="input"
@@ -79,7 +80,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div>
-            <label class="label" for="param-fermeture">Heure de fermeture</label>
+            <label class="label" for="param-fermeture">{{ 'Heure de fermeture' | t }}</label>
             <input
               id="param-fermeture"
               class="input"
@@ -92,9 +93,9 @@ import { EtatChargement } from '../../shared/etat-chargement';
             />
           </div>
           <div class="large">
-            <label class="label" for="param-horaires"
-              >Horaires affichés (une ligne par période)</label
-            >
+            <label class="label" for="param-horaires">{{
+              'Horaires affichés (une ligne par période)' | t
+            }}</label>
             <textarea
               id="param-horaires"
               class="input"
@@ -105,7 +106,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             ></textarea>
           </div>
           <div class="large">
-            <label class="label" for="param-description">Présentation</label>
+            <label class="label" for="param-description">{{ 'Présentation' | t }}</label>
             <textarea
               id="param-description"
               class="input"
@@ -120,7 +121,7 @@ import { EtatChargement } from '../../shared/etat-chargement';
             type="submit"
             [disabled]="ecran.occupe() || !f.nom.trim() || !f.adresse.trim()"
           >
-            Enregistrer les paramètres
+            {{ 'Enregistrer les paramètres' | t }}
           </button>
         </form>
       } @else {

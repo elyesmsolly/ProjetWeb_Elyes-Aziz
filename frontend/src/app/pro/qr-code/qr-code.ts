@@ -3,12 +3,13 @@ import qrcode from 'qrcode-generator';
 import { AuthService } from '../../core/auth.service';
 import { EnteteEcran } from '../../shared/entete-ecran';
 import { Icon } from '../../shared/icon';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** QR code d'accueil, dessiné en SVG dans le navigateur (aucun service externe). */
 @Component({
   selector: 'app-qr-code',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EnteteEcran, Icon],
+  imports: [EnteteEcran, Icon, TraductionPipe],
   template: `
     <app-entete-ecran
       class="sans-impression"
@@ -19,12 +20,12 @@ import { Icon } from '../../shared/icon';
       <section class="card affiche">
         <div class="logo"><span class="logo-mark" aria-hidden="true">D</span>Dourek</div>
         <h2>{{ auth.session()?.etablissementNom }}</h2>
-        <p>Scannez pour faire la queue à distance</p>
+        <p>{{ 'Scannez pour faire la queue à distance' | t }}</p>
         <svg
           class="qr"
           [attr.viewBox]="code().cadre"
           role="img"
-          aria-label="QR code de votre page publique"
+          [attr.aria-label]="'QR code de votre page publique' | t"
           shape-rendering="crispEdges"
         >
           <path [attr.d]="code().trace" fill="currentColor" />
@@ -33,12 +34,14 @@ import { Icon } from '../../shared/icon';
       </section>
       @if (local) {
         <p class="card small sans-impression">
-          Cette adresse ne marche que sur cet ordinateur. Pour un scan depuis un téléphone, ouvrez
-          Dourek avec l’adresse IP du PC avant d’imprimer.
+          {{
+            'Cette adresse ne marche que sur cet ordinateur. Pour un scan depuis un téléphone, ouvrez Dourek avec l’adresse IP du PC avant d’imprimer.'
+              | t
+          }}
         </p>
       }
       <button type="button" class="btn sans-impression" (click)="imprimer()">
-        <app-icon name="qr" />Imprimer l’affiche
+        <app-icon name="qr" />{{ 'Imprimer l’affiche' | t }}
       </button>
     </div>
   `,

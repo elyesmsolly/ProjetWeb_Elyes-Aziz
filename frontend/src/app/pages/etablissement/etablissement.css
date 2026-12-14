@@ -46,7 +46,7 @@ h1 {
   text-align: center;
 }
 .live > div + div {
-  border-left: 1px solid var(--line-soft);
+  border-inline-start: 1px solid var(--line-soft);
 }
 .live .v {
   font-family: var(--font-display);
@@ -65,7 +65,7 @@ h1 {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  text-align: left;
+  text-align: start;
   width: 100%;
   transition:
     border-color var(--t-fast) ease,

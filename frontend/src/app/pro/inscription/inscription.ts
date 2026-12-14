@@ -9,6 +9,7 @@ import { Carte } from '../../shared/carte';
 import { Constructeur } from '../../shared/constructeur';
 import { Icon } from '../../shared/icon';
 import { FormulaireService } from '../../shared/modeles';
+import { TraductionPipe, t } from '../../core/i18n/i18n';
 
 const ETAPES = ['Compte', 'Établissement', 'Services & postes', 'Formulaire client', 'Terminé'];
 const CATEGORIES = [
@@ -31,7 +32,7 @@ interface PrestationSaisie {
 @Component({
   selector: 'app-inscription',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, Carte, Constructeur],
+  imports: [FormsModule, RouterLink, Icon, Carte, Constructeur, TraductionPipe],
   templateUrl: './inscription.html',
   styleUrl: './inscription.css',
 })
@@ -66,7 +67,7 @@ export class Inscription {
   protected readonly dimanche = signal(false);
   // 3. Services & postes
   protected readonly prestations = signal<PrestationSaisie[]>([
-    { nom: 'Coupe homme', description: '', dureeMinutes: 20, prix: 15 },
+    { nom: t('Coupe homme'), description: '', dureeMinutes: 20, prix: 15 },
   ]);
   protected readonly postes = signal(1);
   // 4. Formulaire
@@ -77,7 +78,7 @@ export class Inscription {
       id: 1,
       lat: this.pos().lat,
       lng: this.pos().lng,
-      texte: this.nomEtab() || 'Mon établissement',
+      texte: this.nomEtab() || t('Mon établissement'),
     },
   ]);
   protected readonly icone = computed(() => icone(this.categorie(), this.categorieLibre()));

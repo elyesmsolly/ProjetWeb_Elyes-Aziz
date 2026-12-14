@@ -2,60 +2,70 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Icon } from './icon';
+import { TraductionPipe } from '../core/i18n/i18n';
 
 /** Espace gérant : barre latérale de la maquette + contenu. */
 @Component({
   selector: 'app-pro-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'menu.set(false)' },
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, TraductionPipe],
   template: ` <div class="app">
     @if (menu()) {
       <button
         type="button"
         class="voile"
         (click)="menu.set(false)"
-        aria-label="Fermer le menu"
+        [attr.aria-label]="'Fermer le menu' | t"
       ></button>
     }
     <!-- Le clic remonte des liens (Entrée au clavier aussi) : il ne fait que refermer le menu. -->
     <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-    <aside class="side" aria-label="Espace pro" [class.open]="menu()" (click)="menu.set(false)">
+    <aside
+      class="side"
+      [attr.aria-label]="'Espace pro' | t"
+      [class.open]="menu()"
+      (click)="menu.set(false)"
+    >
       <a class="logo" routerLink="/"
         ><span class="logo-mark">D</span>Dourek <span class="badge primary">Pro</span></a
       >
-      <div class="sep">Établissement</div>
+      <div class="sep">{{ 'Établissement' | t }}</div>
       <a routerLink="/pro/tableau-de-bord" routerLinkActive="on"
-        ><app-icon name="chart" />Tableau de bord</a
+        ><app-icon name="chart" />{{ 'Tableau de bord' | t }}</a
       >
-      <a routerLink="/pro/employe"><app-icon name="users" />File en direct</a>
+      <a routerLink="/pro/employe"><app-icon name="users" />{{ 'File en direct' | t }}</a>
       <a routerLink="/pro/formulaire" routerLinkActive="on"
-        ><app-icon name="form" />Formulaire client</a
+        ><app-icon name="form" />{{ 'Formulaire client' | t }}</a
       >
-      <a routerLink="/pro/services" routerLinkActive="on"><app-icon name="scissors" />Services</a>
+      <a routerLink="/pro/services" routerLinkActive="on"
+        ><app-icon name="scissors" />{{ 'Services' | t }}</a
+      >
       <a routerLink="/pro/equipe" routerLinkActive="on"
-        ><app-icon name="monitor" />Postes & employés</a
+        ><app-icon name="monitor" />{{ 'Postes & employés' | t }}</a
       >
       <a [routerLink]="['/etablissements', auth.session()?.slug]"
-        ><app-icon name="eye" />Ma page publique</a
+        ><app-icon name="eye" />{{ 'Ma page publique' | t }}</a
       >
-      <div class="sep">Outils</div>
-      <a routerLink="/pro/employe"><app-icon name="monitor" />Écran employé</a>
-      <a routerLink="/pro/qr-code" routerLinkActive="on"><app-icon name="qr" />QR code d’accueil</a>
+      <div class="sep">{{ 'Outils' | t }}</div>
+      <a routerLink="/pro/employe"><app-icon name="monitor" />{{ 'Écran employé' | t }}</a>
+      <a routerLink="/pro/qr-code" routerLinkActive="on"
+        ><app-icon name="qr" />{{ 'QR code d’accueil' | t }}</a
+      >
       <a routerLink="/pro/parametres" routerLinkActive="on"
-        ><app-icon name="settings" />Paramètres</a
+        ><app-icon name="settings" />{{ 'Paramètres' | t }}</a
       >
       <div class="fill"></div>
-      <button (click)="sortir()"><app-icon name="logout" />Déconnexion</button>
+      <button (click)="sortir()"><app-icon name="logout" />{{ 'Déconnexion' | t }}</button>
     </aside>
     <main id="contenu" tabindex="-1" class="content">
       <button
         class="burger btn ghost sm"
         (click)="menu.set(!menu())"
         [attr.aria-expanded]="menu()"
-        aria-label="Menu de l’espace pro"
+        [attr.aria-label]="'Menu de l’espace pro' | t"
       >
-        <app-icon name="menu" />Menu
+        <app-icon name="menu" />{{ 'Menu' | t }}
       </button>
       <router-outlet />
     </main>
@@ -69,7 +79,7 @@ import { Icon } from './icon';
     }
     .side {
       background: var(--surface);
-      border-right: 1px solid var(--line);
+      border-inline-end: 1px solid var(--line);
       padding: 20px 16px;
       display: flex;
       flex-direction: column;
@@ -83,7 +93,7 @@ import { Icon } from './icon';
       font-size: 20px;
     }
     .side .badge {
-      margin-left: 2px;
+      margin-inline-start: 2px;
     }
     .side > a,
     .side > button,
@@ -95,7 +105,7 @@ import { Icon } from './icon';
       border-radius: var(--radius);
       font-weight: 500;
       color: var(--muted);
-      text-align: left;
+      text-align: start;
       transition:
         background-color var(--t-fast) ease,
         color var(--t-fast) ease;
@@ -112,7 +122,7 @@ import { Icon } from './icon';
       cursor: default;
     }
     .soon small {
-      margin-left: auto;
+      margin-inline-start: auto;
       font-size: 11px;
     }
     .sep {
@@ -146,7 +156,7 @@ import { Icon } from './icon';
       .side {
         position: fixed;
         z-index: 600;
-        left: 0;
+        inset-inline-start: 0;
         top: 0;
         width: 260px;
         transform: translateX(-100%);
@@ -155,6 +165,9 @@ import { Icon } from './icon';
           transform var(--t-ui) var(--ease-out),
           visibility var(--t-ui);
         box-shadow: var(--shadow-lift);
+      }
+      :host-context([dir='rtl']) .side:not(.open) {
+        transform: translateX(100%);
       }
       .side.open {
         transform: none;

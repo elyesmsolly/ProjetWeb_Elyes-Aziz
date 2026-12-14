@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageEntete } from '../../shared/page-entete';
 import { QUESTIONS } from './questions';
+import { TraductionPipe } from '../../core/i18n/i18n';
 
 /** FAQ en accordéon natif (details / summary) : utilisable au clavier sans code en plus. */
 @Component({
   selector: 'app-faq',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PageEntete],
+  imports: [RouterLink, PageEntete, TraductionPipe],
   template: `
     <div class="container page-enter texte">
       <app-page-entete
@@ -16,16 +17,16 @@ import { QUESTIONS } from './questions';
       />
       @for (g of groupes; track g.theme) {
         <section>
-          <h2>{{ g.theme }}</h2>
+          <h2>{{ g.theme | t }}</h2>
           @for (x of g.questions; track x.q) {
             <details>
-              <summary>{{ x.q }}</summary>
-              <p>{{ x.r }}</p>
+              <summary>{{ x.q | t }}</summary>
+              <p>{{ x.r | t }}</p>
             </details>
           }
         </section>
       }
-      <a class="btn ghost" routerLink="/aide">Retour à l’aide</a>
+      <a class="btn ghost" routerLink="/aide">{{ 'Retour à l’aide' | t }}</a>
     </div>
   `,
   styles: `
