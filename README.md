@@ -456,6 +456,7 @@ Les tâches ont été suivies dans les Issues GitHub du dépôt, une par fonctio
 | 20 | `fix/compte-admin` | Compte administrateur créé aussi avec PostgreSQL |
 | 21 | `docs/readme-objectif4` | README : exigences de l'Objectif 4, comptes, branches et historique |
 | 22 | `feature/version-arabe` | Version arabe : bouton FR \| ع, lecture de droite à gauche, assistant IA en arabe |
+| 23 | `docs/rendu-final` | README du front-end en français (remplace celui généré par Angular) |
 
 ### 6.4 Historique des commits (`git log`, hors commits de fusion)
 
@@ -494,6 +495,7 @@ Les tâches ont été suivies dans les Issues GitHub du dépôt, une par fonctio
 | 2026-12-14 | `feature/version-arabe` | Assistant : explication en arabe quand le site est affiché en arabe |
 | 2026-12-14 | `feature/version-arabe` | Version arabe : bouton FR \| ع, traduction de tout le site, lecture de droite à gauche et polices arabes |
 | 2026-12-14 | `feature/version-arabe` | README : version arabe (section 8), branche et historique |
+| 2026-12-14 | `docs/rendu-final` | README du front-end en français pour le rendu final |
 
 Chaque branche est ensuite fusionnée dans `main` par un commit « Fusion de *branche* dans main ».
 
